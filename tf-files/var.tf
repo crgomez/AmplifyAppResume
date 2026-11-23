@@ -18,3 +18,15 @@ variable "bucket_name" {
   type        = string
   default     = "crgomez.com"
 }
+
+variable "content_bucket_name" {
+  description = "Content_Bucket name (Requirement 3 criterion 1). Must match managed_buckets in spacelift-iam.json."
+  type        = string
+  default     = "crgomez-content"
+}
+
+variable "log_bucket_name" {
+  description = "Log_Bucket name (Requirement 3 criterion 6). Must match managed_buckets in spacelift-iam.json."
+  type        = string
+  default     = "crgomez-content-logs"
+}
