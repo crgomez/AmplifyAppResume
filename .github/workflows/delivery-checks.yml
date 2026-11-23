@@ -1,0 +1,80 @@
+name: delivery-checks
+on:
+  schedule:
+    - cron: "17 13 * * *"      # daily (Requirements 5.15, 10.9)
+  workflow_dispatch:
+permissions: {}
+jobs:
+  range-drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Compare Cloudflare IPv4 list with the committed allowlist
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/contents/tf-files/cloudflare-ipv4.json" -H "Accept: application/vnd.github.raw" > committed.json
+          curl -sS --fail --proto '=https' --max-time 20 https://www.cloudflare.com/ips-v4 -o fetched.txt
+          python3 - <<'PY' > drift.md
+          import hashlib, ipaddress, json, sys
+          lines = [l.strip() for l in open("fetched.txt") if l.strip()]
+          if not lines:
+              sys.exit("fetched list is empty")                      # Requirement 5.17
+          fetched = set()
+          for l in lines:
+              n = ipaddress.ip_network(l, strict=True)                # raises on any invalid line
+              if n.version != 4:
+                  sys.exit(f"not IPv4: {l}")
+              fetched.add(str(n))
+          committed = set(json.load(open("committed.json"))["prefixes"])
+          if fetched != committed:
+              digest = hashlib.sha256("\n".join(sorted(fetched)).encode()).hexdigest()[:12]
+              print(digest)
+              print("Added: " + ", ".join(sorted(fetched - committed)))
+              print("Removed: " + ", ".join(sorted(committed - fetched)))
+              print("Open a Change_Unit editing tf-files/cloudflare-ipv4.json; AWS_Stack applies it.")
+          PY
+          if [ -s drift.md ]; then
+            title="Cloudflare IPv4 range drift $(head -n1 drift.md)"
+            # Exact title match on the open issues (the search index is eventually consistent).
+            open=$(gh issue list -R "$REPO" --state open --limit 500 --json title \
+              | jq -r --arg t "$title" '[.[] | select(.title == $t)] | length')
+            if [ "$open" = "0" ]; then gh issue create -R "$REPO" --title "$title" --body-file drift.md; fi
+          fi
+
+  synthetic:
+    if: ${{ vars.SYNTHETIC_CHECK_ENABLED == 'true' }}   # Requirement 10.11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Assert each Published_Document on Delivery_Host
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/contents/tf-files/published-documents.json" -H "Accept: application/vnd.github.raw" > pub.json
+          python3 - <<'PY'
+          import json, sys, urllib.error, urllib.request
+          pub = json.load(open("pub.json")); bad = 0
+          for d in pub["documents"]:
+              url = f"https://{pub['delivery_host']}/{d['key']}"
+              req = urllib.request.Request(url, headers={
+                  "User-Agent": "crgomez-synthetic-check/1 (+https://github.com/crgomez/AmplifyAppResume)"})
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      status, ctype, n = r.status, r.headers.get("content-type"), len(r.read())
+              except urllib.error.HTTPError as e:
+                  status, ctype, n = e.code, e.headers.get("content-type"), 0
+              ok = status == 200 and ctype == d["content_type"] and n == d["size_bytes"]
+              print(("PASS" if ok else "FAIL"), url, status, ctype, n)
+              bad += not ok
+          sys.exit(1 if bad else 0)                                  # Requirement 10.10
+          PY
