@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           # Capture first: a failing gh call fails the job instead of passing the gate.
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
           rc=0; grep -q '^tf-files/' <<< "$files" || rc=$?
           case "$rc" in
             0) ;;
