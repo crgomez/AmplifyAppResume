@@ -73,13 +73,13 @@ data "aws_iam_policy_document" "spacelift_apply_trust" {
 
 resource "aws_iam_role" "spacelift_plan" {
   name                 = local.spacelift_iam.plan_role
-  assume_role_policy   = sensitive(data.aws_iam_policy_document.spacelift_plan_trust.json)
+  assume_role_policy   = data.aws_iam_policy_document.spacelift_plan_trust.json
   max_session_duration = 3600
 }
 
 resource "aws_iam_role" "spacelift_apply" {
   name                 = local.spacelift_iam.apply_role
-  assume_role_policy   = sensitive(data.aws_iam_policy_document.spacelift_apply_trust.json)
+  assume_role_policy   = data.aws_iam_policy_document.spacelift_apply_trust.json
   max_session_duration = 3600
 }
 
