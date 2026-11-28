@@ -17,11 +17,13 @@ variable "spacelift_aws_account_id" {
 variable "spacelift_plan_external_id" {
   description = "Set as AWS_Stack env var TF_VAR_spacelift_plan_external_id (secret). Not committed."
   type        = string
+  sensitive   = true
 }
 
 variable "spacelift_apply_external_id" {
   description = "Set as AWS_Stack env var TF_VAR_spacelift_apply_external_id (secret). Not committed."
   type        = string
+  sensitive   = true
 }
 
 locals {
@@ -71,13 +73,13 @@ data "aws_iam_policy_document" "spacelift_apply_trust" {
 
 resource "aws_iam_role" "spacelift_plan" {
   name                 = local.spacelift_iam.plan_role
-  assume_role_policy   = data.aws_iam_policy_document.spacelift_plan_trust.json
+  assume_role_policy   = sensitive(data.aws_iam_policy_document.spacelift_plan_trust.json)
   max_session_duration = 3600
 }
 
 resource "aws_iam_role" "spacelift_apply" {
   name                 = local.spacelift_iam.apply_role
-  assume_role_policy   = data.aws_iam_policy_document.spacelift_apply_trust.json
+  assume_role_policy   = sensitive(data.aws_iam_policy_document.spacelift_apply_trust.json)
   max_session_duration = 3600
 }
 
