@@ -1,0 +1,66 @@
+name: tf-gate
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, edited]   # edited: a PR retargeted to master
+permissions: {}
+jobs:
+  tf-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      pull-requests: read
+      checks: read
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      CHECK: ${{ vars.SPACELIFT_AWS_CHECK_NAME }}   # recorded from the first tf-files/ test PR
+    steps:
+      - name: Require AWS_Stack Proposed_Run success when tf-files/ changes
+        run: |
+          set -euo pipefail
+          # Capture first: a failing gh call fails the job instead of passing the gate.
+          expected=$(gh api "repos/$REPO/pulls/$PR" --jq '.changed_files')
+          listing=$(gh api --paginate "repos/$REPO/pulls/$PR/files")
+          count=$(jq -s '[.[][]] | length' <<< "$listing")
+          # The files endpoint lists at most 3000 files, so a truncated list could hide tf-files/ changes.
+          case "$expected" in
+            ''|*[!0-9]*) echo "changed_files is not a number: '$expected'"; exit 1 ;;
+          esac
+          if [ "$expected" -ge 3000 ]; then
+            echo "PR changes $expected files; the files API lists at most 3000, so tf-files/ changes cannot be ruled out."; exit 1
+          fi
+          if [ "$count" -ne "$expected" ]; then
+            echo "Files API returned $count files but the PR reports $expected changed files; re-run the job."; exit 1
+          fi
+          files=$(jq -rs '.[][] | .filename, (.previous_filename // empty)' <<< "$listing")
+          rc=0; grep -q '^tf-files/' <<< "$files" || rc=$?
+          case "$rc" in
+            0) ;;
+            1) echo "No file under tf-files/; no AWS_Stack status required."; exit 0 ;;
+            *) echo "grep failed with status $rc"; exit 1 ;;
+          esac
+          test -n "$CHECK"
+          for i in $(seq 1 85); do
+            # Newest check run for the named check (a re-run creates a new id).
+            run=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs" \
+              | jq -rs --arg c "$CHECK" \
+                '[.[].check_runs[] | select(.name == $c)] | if length == 0 then "" else (max_by(.id) | "\(.status):\(.conclusion // "")") end')
+            # Newest commit status for the same context.
+            st=$(gh api --paginate "repos/$REPO/commits/$SHA/statuses" \
+              | jq -rs --arg c "$CHECK" \
+                '[.[][] | select(.context == $c)] | if length == 0 then "" else (max_by(.id) | .state) end')
+            case "$run" in
+              completed:success) echo "AWS_Stack Proposed_Run succeeded"; exit 0 ;;
+              completed:*) echo "AWS_Stack Proposed_Run concluded ${run#completed:}"; exit 1 ;;   # neutral, skipped, stale, cancelled, timed_out, failure, action_required
+            esac
+            case "$st" in
+              success) echo "AWS_Stack Proposed_Run succeeded (status)"; exit 0 ;;
+              failure|error) echo "AWS_Stack Proposed_Run status: $st"; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "Timed out waiting for $CHECK"; exit 1
