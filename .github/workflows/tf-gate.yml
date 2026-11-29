@@ -11,13 +11,13 @@ jobs:
     permissions:
       pull-requests: read
       checks: read
-      statuses: read
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
       SHA: ${{ github.event.pull_request.head.sha }}
       CHECK: ${{ vars.SPACELIFT_AWS_CHECK_NAME }}   # recorded from the first tf-files/ test PR
+      SPACELIFT_APP_ID: "1021393"   # GitHub App us-spacelift-io (Spacelift); read from check run 141109190872 on PR #13 head 9094187
     steps:
       - name: Require AWS_Stack Proposed_Run success when tf-files/ changes
         run: |
@@ -45,22 +45,16 @@ jobs:
           esac
           test -n "$CHECK"
           for i in $(seq 1 85); do
-            # Newest check run for the named check (a re-run creates a new id).
+            # Newest check run for the named check from the Spacelift app (a re-run creates a new id).
+            # Any workflow, including one in a fork PR, can give a job the name in CHECK; only the app ID ties the run to Spacelift.
+            # Commit statuses are not read: they cannot be tied to an app, and Spacelift posts check runs here.
             run=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs" \
-              | jq -rs --arg c "$CHECK" \
-                '[.[].check_runs[] | select(.name == $c)] | if length == 0 then "" else (max_by(.id) | "\(.status):\(.conclusion // "")") end')
-            # Newest commit status for the same context.
-            st=$(gh api --paginate "repos/$REPO/commits/$SHA/statuses" \
-              | jq -rs --arg c "$CHECK" \
-                '[.[][] | select(.context == $c)] | if length == 0 then "" else (max_by(.id) | .state) end')
+              | jq -rs --arg c "$CHECK" --argjson app "$SPACELIFT_APP_ID" \
+                '[.[].check_runs[] | select(.name == $c and .app.id == $app)] | if length == 0 then "" else (max_by(.id) | "\(.status):\(.conclusion // "")") end')
             case "$run" in
               completed:success) echo "AWS_Stack Proposed_Run succeeded"; exit 0 ;;
               completed:*) echo "AWS_Stack Proposed_Run concluded ${run#completed:}"; exit 1 ;;   # neutral, skipped, stale, cancelled, timed_out, failure, action_required
             esac
-            case "$st" in
-              success) echo "AWS_Stack Proposed_Run succeeded (status)"; exit 0 ;;
-              failure|error) echo "AWS_Stack Proposed_Run status: $st"; exit 1 ;;
-            esac
             sleep 30
           done
-          echo "Timed out waiting for $CHECK"; exit 1
+          echo "Timed out waiting for $CHECK from app $SPACELIFT_APP_ID"; exit 1
