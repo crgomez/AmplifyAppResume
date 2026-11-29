@@ -2,7 +2,7 @@ name: tf-gate
 on:
   pull_request:
     branches: [master]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]   # edited: a PR retargeted to master
 permissions: {}
 jobs:
   tf-gate:
@@ -23,7 +23,20 @@ jobs:
         run: |
           set -euo pipefail
           # Capture first: a failing gh call fails the job instead of passing the gate.
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          expected=$(gh api "repos/$REPO/pulls/$PR" --jq '.changed_files')
+          listing=$(gh api --paginate "repos/$REPO/pulls/$PR/files")
+          count=$(jq -s '[.[][]] | length' <<< "$listing")
+          # The files endpoint lists at most 3000 files, so a truncated list could hide tf-files/ changes.
+          case "$expected" in
+            ''|*[!0-9]*) echo "changed_files is not a number: '$expected'"; exit 1 ;;
+          esac
+          if [ "$expected" -ge 3000 ]; then
+            echo "PR changes $expected files; the files API lists at most 3000, so tf-files/ changes cannot be ruled out."; exit 1
+          fi
+          if [ "$count" -ne "$expected" ]; then
+            echo "Files API returned $count files but the PR reports $expected changed files; re-run the job."; exit 1
+          fi
+          files=$(jq -rs '.[][] | .filename, (.previous_filename // empty)' <<< "$listing")
           rc=0; grep -q '^tf-files/' <<< "$files" || rc=$?
           case "$rc" in
             0) ;;
