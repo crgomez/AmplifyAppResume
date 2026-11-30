@@ -1,3 +1,4 @@
+# bp-test-tf: branch protection test, do not merge
 variable "aws_account_id" {
   description = "Target AWS account. AWS_Stack: non-secret env var TF_VAR_aws_account_id. Local: EXPECTED_ACCOUNT_ID from ~/crgomez-ops/config.env."
   type        = string
