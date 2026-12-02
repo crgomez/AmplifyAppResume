@@ -66,6 +66,21 @@ data "aws_iam_policy_document" "logs" {
       values   = [var.aws_account_id]
     }
   }
+  statement {
+    sid       = "DenyInsecureTransport" # Owner decision 2026-12-02 (Greptile PR #20 P2)
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.logs.arn, "${aws_s3_bucket.logs.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
 }
 
 # Requirement 3 criterion 10. S3 does not accept Days and ExpiredObjectDeleteMarker
