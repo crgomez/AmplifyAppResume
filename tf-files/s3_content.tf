@@ -98,10 +98,12 @@ resource "aws_s3_bucket_policy" "content" {
     }
     # Requirement 5 criterion 13, checked on the rendered JSON as well as by construction.
     # Deferred to apply while the bucket ARN is unknown (first plan only).
+    # The Deny filter selects Deny statements that carry NotResource, so DenyInsecureTransport
+    # (a Deny with Resource) is ignored; with no NotResource Deny the set is empty and the check fails.
     precondition {
       condition = try(
         toset(flatten([for s in jsondecode(data.aws_iam_policy_document.content.json).Statement : s.Resource if s.Effect == "Allow"])) == toset(local.published_arn) &&
-        toset(flatten([for s in jsondecode(data.aws_iam_policy_document.content.json).Statement : s.NotResource if s.Effect == "Deny"])) == toset(local.published_arn),
+        toset(flatten([for s in jsondecode(data.aws_iam_policy_document.content.json).Statement : s.NotResource if s.Effect == "Deny" && can(s.NotResource)])) == toset(local.published_arn),
       false)
       error_message = "Requirement 5.13: the Allow resource set and the Deny NotResource set must both equal the Published_Document key ARNs."
     }
