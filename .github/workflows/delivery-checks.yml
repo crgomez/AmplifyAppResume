@@ -8,6 +8,9 @@ jobs:
   range-drift:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    concurrency:                    # serialize check-then-create so overlapping runs open no duplicate (Requirement 5.16)
+      group: delivery-checks-range-drift
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write
