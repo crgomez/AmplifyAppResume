@@ -1,0 +1,14 @@
+{
+  "delivery_host": "field.crgomez.com",
+  "documents": [
+    {
+      "key": "docs/resume.pdf",
+      "content_type": "application/pdf",
+      "cache_control": "max-age=3600",
+      "content_disposition": "inline; filename=\"carlos-gomez-resume.pdf\"",
+      "size_bytes": 221604
+    },
+    { "key": "img/hero-banner.png", "content_type": "image/png", "cache_control": "max-age=604800", "size_bytes": 1112252 },
+    { "key": "img/favicon.png", "content_type": "image/png", "cache_control": "max-age=604800", "size_bytes": 15651 }
+  ]
+}
