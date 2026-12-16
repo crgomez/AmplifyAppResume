@@ -300,8 +300,8 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
   - Wave 16
   - _Requirements: 16.4_
 
-- [ ] 6. Fold the open items into the requirements (DOC-1)
-  - [-] 6.1 [agent] Fold open items for Requirements 1, 11, 13, and 16 into `requirements.md`
+- [x] 6. Fold the open items into the requirements (DOC-1)
+  - [x] 6.1 [agent] Fold open items for Requirements 1, 11, 13, and 16 into `requirements.md`
     - Work in worktree `doc-1-amendments` from `master`; apply the answers from tasks 4.2, 4.3, and 4.4
     - Fold A-1, A-2, A-6, A-7, A-9, A-13, and A-14; amend criteria in place and keep existing criterion numbers stable; append any new criterion at the end of its requirement
     - Run `validate_spec_format` on `requirements.md` until it reports no errors; do not commit (task 6.5 commits)
@@ -309,7 +309,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 1.7, 11.5, 11.13, 11.17, 11.18, 13.6, 13.7, 13.9, 13.12, 16.1, 16.2, 16.5, 16.6, 16.7_
     - _Design: Open items requiring a requirements amendment › A-1, A-2, A-6, A-7, A-9, A-13, A-14_
 
-  - [ ] 6.2 [agent] Fold open items for Requirement 15 into `requirements.md`
+  - [x] 6.2 [agent] Fold open items for Requirement 15 into `requirements.md`
     - In the same worktree, after 6.1: apply the answer from task 4.1 and fold A-3, A-4, A-5, A-8, A-10, and A-12
     - Do not fold A-11: it is deferred unless decision D-3 fails at the first confirmed AWS_Stack apply (task 7.13), in which case DOC-2 (task 17.3) folds it
     - Run `validate_spec_format` on `requirements.md` until it reports no errors; do not commit
@@ -317,7 +317,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.2, 15.4, 15.13, 15.14, 15.20, 15.23_
     - _Design: Open items requiring a requirements amendment › A-3, A-4, A-5, A-8, A-10, A-11, A-12_
 
-  - [-] 6.3 [agent] Update `design.md` with the decisions and the Phase 0 Run Log summaries
+  - [x] 6.3 [agent] Update `design.md` with the decisions and the Phase 0 Run Log summaries
     - In the same worktree: mark D-1 to D-3 decided, record the outcomes of 4.1 to 4.3, and add the RL-NAT-001 summary (and RL-RESTORE if 3.9 ran) under Appendix A › Entries
     - Follow the Appendix A rules: no version IDs, source address, account or canonical ID, or raw output
     - Run `validate_spec_format` on `design.md`; do not commit
@@ -325,7 +325,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 1.7, 11.9, 16.15_
     - _Design: Owner decisions still open; Appendix A: Run Log_
 
-  - [-] 6.4 [agent] Reconcile the authored Change_Units with the recorded decisions
+  - [x] 6.4 [agent] Reconcile the authored Change_Units with the recorded decisions
     - If 4.2 chose OpenTofu: replace the CU-A1 `moved` construct with a `removed` block plus the interim policy declaration, adjust `required_version`, and re-validate CU-A1 to CU-A5
     - If 4.3 rejected CU-G1: drop `cu-g1-tf-gate` and record the replacement mechanism for Requirement 15 criterion 24
     - If every default was accepted, record "no change" in `~/crgomez-ops/records/decisions/reconcile.md`
@@ -333,7 +333,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 13.12, 15.24, 16.7_
     - _Design: Owner-overridable design decisions › O-2; open items A-1, A-2_
 
-  - [ ] 6.5 [agent+approval] Commit and open the DOC-1 pull request
+  - [x] 6.5 [agent+approval] Commit and open the DOC-1 pull request
     - Stop and request confirmation: push branch `doc-1-amendments` to the public repository `crgomez/AmplifyAppResume` and open a pull request against `master`; show the diff first and confirm it holds no identifier the Appendix A rules exclude
     - The diff is limited to `.kiro/specs/cloudflare-s3-asset-delivery/`; commit, push, and `gh pr create`
     - Rollback: close the pull request and delete the remote branch
@@ -341,21 +341,21 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 16.1_
     - _Design: Open items › A-9_
 
-  - [ ] 6.6 [operator] Merge DOC-1
+  - [x] 6.6 [operator] Merge DOC-1
     - Rollback: revert the merge commit
     - Wave 20 · Depends on: 6.5
     - _Requirements: 16.1_
     - _Design: Open items › A-9_
 
-- [ ] 7. Phase 1: Spacelift foundation and state migration (Requirement 16 criterion 6)
-  - [ ] 7.1 [operator] Verify the Spacelift Free-plan capabilities
+- [x] 7. Phase 1: Spacelift foundation and state migration (Requirement 16 criterion 6)
+  - [x] 7.1 [operator] Verify the Spacelift Free-plan capabilities
     - Check each capability in Requirement 15 criterion 27 in the Spacelift UI; draft RL-FREE
     - If any capability is unavailable, stop before migrating any state and record which one (Requirement 15 criterion 28)
     - Wave 21 · Depends on: 6.6
     - _Requirements: 15.27, 15.28_
     - _Design: Spacelift Free-plan verdicts_
 
-  - [ ] 7.2 [agent+approval] Harden Legacy_State_Bucket before the state migration
+  - [x] 7.2 [agent+approval] Harden Legacy_State_Bucket before the state migration
     - Record the current Public Access Block flags and default encryption of `crgomez.com-state` (`--output json`) in `~/crgomez-ops/records/state-bucket-before.txt`
     - Stop and request confirmation: set all four Public Access Block flags `true` and default `AES256` where missing on bucket `crgomez.com-state`; account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ
     - Rollback: restore the recorded values (delete the Public Access Block if none existed)
@@ -363,22 +363,23 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.18_
     - _Design: Phase 1 step 1: bootstrap, step 2_
 
-  - [ ] 7.3 [agent] Snapshot the AWS state (read-only)
+  - [x] 7.3 [agent] Snapshot the AWS state (read-only)
     - Copy `s3://crgomez.com-state/crgomez/terraform.tfstate` to `~/crgomez-ops/records/aws.tfstate` with `"${P[@]}"`; record `serial`, `lineage`, `terraform_version`
     - From this point no one runs `terraform` against the S3 backend; record the snapshot time
     - Wave 23 · Depends on: 7.2
     - _Requirements: 15.16_
     - _Design: Phase 1 step 1: bootstrap, step 3; risk R-12_
 
-  - [ ] 7.4 [operator] Create AWS_Stack with the imported state
+  - [x] 7.4 [operator] Create AWS_Stack with the imported state
     - Use the Spacelift configuration table: `crgomez/AmplifyAppResume`, `master`, project root `tf-files/`, workflow tool per 4.2, autodeploy off, labels, Spacelift-managed state imported from `records/aws.tfstate`
     - Set the non-secret stack variable `TF_VAR_aws_account_id` to `EXPECTED_ACCOUNT_ID` from `config.env`
-    - Rollback: delete the stack; the S3 backend stays authoritative (Requirement 15 criterion 17)
+    - Confirm the GitHub integration's VCS check options "Create check on failures only" and "Skip unchanged stacks" are both off
+    - Rollback: turn the stack's deletion protection off, then delete the stack; the S3 backend stays authoritative (Requirement 15 criterion 17)
     - Wave 24 · Depends on: 7.3, 4.2
     - _Requirements: 15.1, 15.3, 15.5, 15.12, 15.14, 15.15, 15.16_
     - _Design: Spacelift configuration; Phase 1 step 1: bootstrap, step 4; open item A-6; O-13_
 
-  - [ ] 7.5 [operator] Create the two AWS integrations in Spacelift and record Spacelift's AWS principal
+  - [x] 7.5 [operator] Create the two AWS integrations in Spacelift and record Spacelift's AWS principal
     - `crgomez-aws-plan` naming `spacelift-crgomez-plan` and `crgomez-aws-apply` naming `spacelift-crgomez-apply`; read each External ID from the attach dialog into `~/crgomez-ops/records/spacelift-external-ids.txt` as `plan=<id>` and `apply=<id>`
     - Read the AWS principal account shown on the Spacelift integration screen into `~/crgomez-ops/records/spacelift-principal.txt` (it differs between `spacelift.io` and `us.spacelift.io` tenants and is never assumed), and set it as the non-secret AWS_Stack variable `TF_VAR_spacelift_aws_account_id`, before task 7.6 renders the trust policies
     - Rollback: delete the integrations and the variable
@@ -386,7 +387,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.6, 15.7_
     - _Design: Phase 1 step 1: bootstrap, step 5; research finding 6_
 
-  - [ ] 7.6 [agent] Render the integration role documents mechanically into Operator Records
+  - [x] 7.6 [agent] Render the integration role documents mechanically into Operator Records
     - Mechanism: `~/crgomez-ops/iam/render-iam.py` reads `tf-files/spacelift-iam.json` from the `cu-a2-imports` worktree, the same file `iam_spacelift.tf` reads, so no policy is translated by hand: `python3 ~/crgomez-ops/iam/render-iam.py --repo ~/crgomez-ops/worktrees/cu-a2-imports --account-id "$EXPECTED_ACCOUNT_ID" --spacelift-principal-file ~/crgomez-ops/records/spacelift-principal.txt --external-ids-file ~/crgomez-ops/records/spacelift-external-ids.txt --out ~/crgomez-ops/records`
     - It writes `plan-trust.json`, `apply-trust.json`, `plan-policy.json`, `apply-policy.json` with mode `0600`
     - Check: Plan_Role holds only Read and List actions plus the four IAM read actions; Apply_Role holds no object ARN, no `iam:*`, and no wildcard resource; both trust policies name the principal from 7.5
@@ -394,7 +395,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.7, 15.8, 15.9_
     - _Design: CU-A2 (how the bootstrap documents match the imports); Rendered policies (trust policy shape)_
 
-  - [ ] 7.7 [agent+approval] Bootstrap Plan_Role and Apply_Role by AWS CLI
+  - [x] 7.7 [agent+approval] Bootstrap Plan_Role and Apply_Role by AWS CLI
     - Stop and request confirmation: create IAM roles `spacelift-crgomez-plan` and `spacelift-crgomez-apply` with inline policies `terraform-aws-plan` and `terraform-aws-apply`; account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ
     - Run the design bootstrap commands (which source `lib.sh`) with the files from 7.6
     - Rollback: `delete-role-policy` then `delete-role` for both roles
@@ -402,7 +403,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.10_
     - _Design: Phase 1 step 1: bootstrap, step 6_
 
-  - [ ] 7.8 [operator] Attach the integrations and set the secret stack variables
+  - [x] 7.8 [operator] Attach the integrations and set the secret stack variables
     - Attach `crgomez-aws-plan` as read only and `crgomez-aws-apply` as write only; Spacelift's assume-role test must pass
     - Set `TF_VAR_spacelift_plan_external_id` and `TF_VAR_spacelift_apply_external_id` as secret stack variables; confirm AWS_Stack carries the four `TF_VAR_` variables and no static AWS key in any stack variable or context
     - Rollback: detach the integrations
@@ -410,7 +411,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.6_
     - _Design: Phase 1 step 1: bootstrap, steps 7 and 8_
 
-  - [ ] 7.9 [agent+approval] Open the CU-A1 pull request
+  - [x] 7.9 [agent+approval] Open the CU-A1 pull request
     - Stop and request confirmation: push branch `cu-a1-state-migration` to `crgomez/AmplifyAppResume` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role
     - Rebase onto `master`, `terraform init -backend=false`, re-run `terraform validate`, push, `gh pr create`; wait for the AWS_Stack Proposed_Run status
     - Rollback: close the pull request and delete the remote branch
@@ -418,22 +419,24 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 16.7_
     - _Design: CU-A1; Spacelift run flow_
 
-  - [ ] 7.10 [operator] Review, merge, and confirm CU-A1
+  - [x] 7.10 [operator] Review, merge, and confirm CU-A1
     - The Proposed_Run must report 0 to add, 0 to change, 0 to destroy (one move only); record the exact Spacelift check name in `~/crgomez-ops/records/spacelift-check-names.txt`
     - Merge; confirm the tracked run, or use "Trigger with force apply, This run only" if it finishes as a no-op; record which path was taken (risk R-7)
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
+    - Result: the move-only plan stopped in Unconfirmed and applied after confirmation; no force apply (R-7 resolved)
     - Rollback: confirm no tracked run, keep the S3 backend authoritative, and follow the CU-A1 refresh-only note (Requirement 15 criterion 17)
     - Wave 30 · Depends on: 7.9
     - _Requirements: 13.5, 13.12, 15.5, 15.16, 15.17, 16.7_
     - _Design: CU-A1; Spacelift run flow, item 4_
 
-  - [ ] 7.11 [agent] Verify the CU-A1 gate
+  - [x] 7.11 [agent] Verify the CU-A1 gate
     - Read back the Legacy_Bucket policy (equal to `records/phase0/interim-policy.json`), Public Access Block (interim values), and ACL (`private`); confirm the 7.10 record shows zero change and the move persisted
     - Record the UTC date of this verification in `~/crgomez-ops/records/state-migration-verified.txt`; it starts the 30-day clock for task 19.1
     - Wave 31 · Depends on: 7.10
     - _Requirements: 15.16, 15.19, 16.7_
     - _Design: Phase and Change_Unit map (CU-A1 gate)_
 
-  - [ ] 7.12 [agent+approval] Open the CU-A2 pull request
+  - [x] 7.12 [agent+approval] Open the CU-A2 pull request
     - Stop and request confirmation: push branch `cu-a2-imports` to `crgomez/AmplifyAppResume` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role
     - Rebase onto `master` after CU-A1, `terraform init -backend=false`, re-validate, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
@@ -441,28 +444,31 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 16.5_
     - _Design: CU-A2_
 
-  - [ ] 7.13 [operator] Review, merge, and confirm CU-A2
+  - [x] 7.13 [operator] Review, merge, and confirm CU-A2
     - The Proposed_Run must show six imports and 0 to add, 0 to change, 0 to destroy; merge; confirm or force apply; then trigger a fresh tracked run and record that it finishes with no changes
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - If the apply fails on an IAM read, apply the D-3 contingency out of band under Requirement 15 criterion 11 and record design A-11 for folding in DOC-2 (task 17.3)
+    - Result: "6 imported, 0 added, 0 changed, 0 destroyed" with no IAM read at apply; D-3 held, so A-11 is not folded
     - Rollback: revert CU-A2; for any proposed role change, discard the run and apply with owner credentials (Requirement 15 criterion 11)
     - Wave 32 · Depends on: 7.11, 7.12, 4.4
     - _Requirements: 13.4, 15.10, 15.11, 16.5_
     - _Design: CU-A2; owner decision D-3; open item A-11_
 
-  - [ ] 7.14 [agent] Verify the CU-A2 gate
+  - [x] 7.14 [agent] Verify the CU-A2 gate
     - Read back Legacy_Bucket Public Access Block, ACL, and policy (unchanged) and `iam get-role` for both roles; run `bash ~/crgomez-ops/phase0/verify.sh after-cu-a2` on the three Retained_Objects (still HTTP 200)
     - Wave 33 · Depends on: 7.13
     - _Requirements: 13.4, 16.5_
     - _Design: Phase and Change_Unit map (CU-A2 gate)_
 
-  - [ ] 7.15 [operator] Lock the Terraform Cloud workspace and pull its state
+  - [x] 7.15 [operator] Lock the Terraform Cloud workspace and pull its state
     - Lock workspace `terraform-cf-waf` first (design R-12), then in the `Terraform-CF-WAF` clone on `main`: `terraform login`, `terraform init`, `terraform state pull > ~/crgomez-ops/records/cf.tfstate`
     - Rollback: unlock the workspace
+    - Deviation (owner-approved, design DV-1): the Terraform Cloud UI is unavailable after the IBM migration. Workflow `Terraform` in `crgomez/Terraform-CF-WAF` was disabled in place of the workspace lock (R-12), after confirming no run was queued or in progress, and no state is pulled; Cloudflare state is rebuilt by `import` in CU-C1 (task 7.29, Requirement 15 criterion 30). Rollback: re-enable the workflow. See `~/crgomez-ops/records/decisions/tfc-unavailable.md`
     - Wave 34 · Depends on: 7.14
     - _Requirements: 15.16_
     - _Design: Phase 1 step 4: Cloudflare state migration, steps 1 and 2; risk R-12_
 
-  - [ ] 7.16 [operator] Create the Cloudflare API token and the Spacelift context
+  - [x] 7.16 [operator] Create the Cloudflare API token and the Spacelift context
     - Token scoped to the zone with the crgomez.com zone ID only, with the groups in the design table as amended by DOC-1 (Zone Read included); draft RL-TOKEN with the group names shown in the UI
     - Create context `cloudflare-zone-token` with write-only secret `CLOUDFLARE_API_TOKEN`
     - Rollback: revoke the token and delete the context
@@ -470,35 +476,41 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.20_
     - _Design: Cloudflare API token; open item A-4_
 
-  - [ ] 7.17 [operator] Create Cloudflare_Stack with the imported state
+  - [x] 7.17 [operator] Create Cloudflare_Stack with the imported state
     - `crgomez/Terraform-CF-WAF`, `main`, workflow tool per 4.2, autodeploy off, labels, Spacelift-managed state from `records/cf.tfstate`; attach the context to this stack only; add the dependency on AWS_Stack
+    - Confirm the GitHub integration's VCS check options "Create check on failures only" and "Skip unchanged stacks" are both off
     - Rollback: delete the stack and unlock the workspace; Terraform Cloud stays authoritative
+    - Deviation (owner-approved, design DV-1): runs after 7.16; create the stack with empty Spacelift-managed state (no `cf.tfstate` upload), because CU-C1's `import` block rebuilds the state. The private repository must be in the Spacelift GitHub App installation first. No workspace is locked, so rollback is turning the stack's deletion protection off and deleting the stack. See `~/crgomez-ops/records/decisions/tfc-unavailable.md`
     - Wave 36 · Depends on: 7.16, 4.2
     - _Requirements: 15.1, 15.2, 15.5, 15.12, 15.14, 15.15, 15.16_
     - _Design: Spacelift configuration; Phase 1 step 4, step 3_
 
-  - [ ] 7.18 [agent+approval] Open the CU-C1 pull request
+  - [x] 7.18 [agent+approval] Open the CU-C1 pull request
     - Stop and request confirmation: push branch `cu-c1-spacelift-migration` to `crgomez/Terraform-CF-WAF` and open a pull request against `main`; this starts a Cloudflare_Stack Proposed_Run that holds the write-capable `CLOUDFLARE_API_TOKEN`
     - Rebase onto `main`, `terraform init -backend=false`, re-validate, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
-    - Wave 37 · Depends on: 7.17, 2.6
+    - Deviation (owner-approved, design DV-1): before pushing, CU-C1 carries the `import` block from task 7.29, and `main` requires signed commits, so both commits are SSH-signed before the merge
+    - Wave 37 · Depends on: 7.17, 2.6, 7.29
     - _Requirements: 16.8_
     - _Design: CU-C1_
 
-  - [ ] 7.19 [operator] Review, merge, and verify CU-C1
+  - [x] 7.19 [operator] Review, merge, and verify CU-C1
     - The Proposed_Run must report 0 to add, 0 to change, 0 to destroy; record the Spacelift check name; merge; the tracked run finishes with no changes; confirm GitHub ran no apply workflow for the merge commit
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - Rollback: keep Terraform Cloud authoritative (Requirement 15 criterion 17); revert CU-C1 and unlock the workspace only after the revert merges
+    - Deviation (owner-approved, design DV-1): the gate is 1 to import, 0 to add, 0 to change, 0 to destroy, for both the Proposed_Run and the tracked run (Requirement 15 criterion 30), followed by a fresh tracked run that reports no changes. The apply workflow is disabled rather than the workspace locked, so rollback has no workspace to unlock. See `~/crgomez-ops/records/decisions/tfc-unavailable.md`
     - Wave 38 · Depends on: 7.18
     - _Requirements: 15.16, 15.17, 15.21, 16.8_
     - _Design: Phase 1 step 4, step 4; risk R-12_
 
-  - [ ] 7.20 [operator] Retire the Terraform Cloud apply path
+  - [x] 7.20 [operator] Retire the Terraform Cloud apply path
     - Keep workspace `terraform-cf-waf` locked; revoke the Cloudflare token the workspace used; delete the `TF_API_TOKEN` secret from `crgomez/Terraform-CF-WAF`; delete any `cf.tfstate` copy in the clone directory (the Operator Records copy stays)
+    - Deviation (owner-approved, design DV-1): there is no workspace lock to keep and no `cf.tfstate` copy. Revoke the old Cloudflare token at Cloudflare. The Terraform Cloud token behind `TF_API_TOKEN` cannot be revoked without Terraform Cloud; deleting the secret here and the workflow file in CU-C1 removes every use of it. A pre-feature branch that still carried the workflow file was deleted with owner approval. See `~/crgomez-ops/records/decisions/tfc-unavailable.md`
     - Wave 39 · Depends on: 7.19
     - _Requirements: 15.22_
     - _Design: Phase 1 step 4, step 5_
 
-  - [ ] 7.21 [agent+approval] Open the CU-G1 pull request
+  - [x] 7.21 [agent+approval] Open the CU-G1 pull request
     - Stop and request confirmation: push branch `cu-g1-tf-gate` to `crgomez/AmplifyAppResume` and open a pull request against `master`; the change is outside `tf-files/`, so AWS_Stack starts no run, and the new workflow runs on its own pull request
     - Rebase onto `master`, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
@@ -506,402 +518,514 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.24_
     - _Design: Branch protection and the tf-gate workflow; open item A-2_
 
-  - [ ] 7.22 [operator] Merge CU-G1
+  - [x] 7.22 [operator] Merge CU-G1
     - Confirm `tf-gate` passed on its own pull request; after the merge, record that AWS_Stack started no tracked run for this non-`tf-files/` commit
     - Rollback: revert CU-G1
     - Wave 40 · Depends on: 7.20, 7.21
     - _Requirements: 15.3, 15.24_
     - _Design: Branch protection and the tf-gate workflow_
 
-  - [ ] 7.23 [agent+approval] Set the repository variable `SPACELIFT_AWS_CHECK_NAME`
+  - [x] 7.23 [agent+approval] Set the repository variable `SPACELIFT_AWS_CHECK_NAME`
     - Stop and request confirmation: `gh variable set SPACELIFT_AWS_CHECK_NAME` on repository `crgomez/AmplifyAppResume`, value from `records/spacelift-check-names.txt`
     - Rollback: `gh variable delete SPACELIFT_AWS_CHECK_NAME`
     - Wave 41 · Depends on: 7.22
     - _Requirements: 15.23, 15.24_
     - _Design: Branch protection and the tf-gate workflow_
 
-  - [ ] 7.24 [operator] Configure branch protection on `master` in `crgomez/AmplifyAppResume`
+  - [x] 7.24 [operator] Configure branch protection on `master` in `crgomez/AmplifyAppResume`
     - Require a pull request, required check `tf-gate`, "Do not allow bypassing the above settings" on, force push and deletion blocked; read the rule back
+    - As configured: required check `tf-gate` pinned to GitHub Actions (app ID 15368), 0 approvals, signed commits, resolved conversations, up-to-date branch (strict), matching `main` in `Terraform-CF-WAF`
     - Rollback: remove or correct the rule
     - Wave 42 · Depends on: 7.23, 4.3
     - _Requirements: 15.23, 15.24_
     - _Design: Branch protection and the tf-gate workflow; risk R-11_
 
-  - [ ] 7.25 [operator] Configure branch protection on `main` in `crgomez/Terraform-CF-WAF`
+  - [x] 7.25 [operator] Configure branch protection on `main` in `crgomez/Terraform-CF-WAF`
     - Per decision 4.1: require a pull request and the Cloudflare_Stack Spacelift check, no bypass; or, if 4.1 accepted Spacelift confirmation as the only gate, record that outcome instead
+    - As configured: required approvals 1 changed to 0 (the sole owner cannot approve his own pull request); required check `spacelift/crgomez-cloudflare` pinned to the Spacelift app (ID 1021393); bypass turned off in a second owner-approved change; signed commits, resolved conversations, strict
     - Rollback: remove or correct the rule
     - Wave 43 · Depends on: 7.24, 4.1
     - _Requirements: 15.23_
     - _Design: Branch protection and the tf-gate workflow; open item A-3_
 
-  - [ ] 7.26 [agent+approval] Open the two branch-protection test pull requests
+  - [x] 7.26 [agent+approval] Open the two branch-protection test pull requests
+    - Precondition: confirm the GitHub integration's VCS check options "Create check on failures only" and "Skip unchanged stacks" are both off
+    - Prerequisites done under this task: CU-G2 (tasks 7.30 and 7.31) and the GitHub Actions hardening (design DV-5, risk R-13)
     - Stop and request confirmation: push branches `bp-test-site` and `bp-test-tf` to `crgomez/AmplifyAppResume` and open two pull requests against `master`; the `tf-files/` one starts an AWS_Stack Proposed_Run with Plan_Role. Neither is merged
     - `bp-test-site`: a comment change in `minimalist-sample.html` only; `bp-test-tf`: a comment line in `tf-files/var.tf` only
     - Rollback: close both pull requests and delete both remote branches
-    - Wave 44 · Depends on: 7.25
+    - Result: the zero-change Proposed_Run reported `neutral` "Plan contains no changes", which the CU-G2 gate failed; fixed by CU-G3 (tasks 7.32 and 7.33)
+    - Wave 45 · Depends on: 7.25, 7.31
     - _Requirements: 15.25_
     - _Design: Branch protection and the tf-gate workflow › Test procedure_
 
-  - [ ] 7.27 [operator] Observe, record, and close the test pull requests
-    - Record that the Site-only pull request is mergeable with no AWS_Stack status and that the `tf-files/` pull request stays unmergeable until its Proposed_Run succeeds; record the check-run summary text and confirm it holds no plan body; draft RL-BP
+  - [x] 7.27 [operator] Observe, record, and close the test pull requests
+    - Record that the Site-only pull request is mergeable with no AWS_Stack status and that the `tf-files/` pull request stays unmergeable until its Proposed_Run reports success as Requirement 15 criterion 23 defines it; record the check-run summary text and confirm it holds no plan body; draft RL-BP
     - Close both pull requests unmerged and delete both branches
     - Rollback: if a rule misbehaves, correct it and repeat 7.26 and 7.27
-    - Wave 45 · Depends on: 7.26
+    - Wave 48 · Depends on: 7.26, 7.33
     - _Requirements: 15.14, 15.23, 15.24, 15.25_
     - _Design: Branch protection and the tf-gate workflow › Test procedure; risk R-4_
 
-  - [ ] 7.28 [operator] Record fork-run evidence for both stacks
+  - [x] 7.28 [operator] Record fork-run evidence for both stacks
     - Use an evidence form allowed by Requirement 15 criterion 13 as amended by DOC-1 (design A-5); draft RL-FORK for each stack
-    - Wave 44 · Depends on: 7.25
+    - Wave 45 · Depends on: 7.25
     - _Requirements: 15.12, 15.13_
     - _Design: Spacelift Free-plan verdicts; open item A-5_
 
-- [ ] 8. [agent] Checkpoint - Phase 1 complete
+  - [x] 7.29 [agent] Add the `import` block to CU-C1 (Cloudflare state rebuilt by import)
+    - In worktree `cu-c1-spacelift-migration`, add `imports.tf` with one `import` block for the existing geo-block ruleset: `to = cloudflare_ruleset.terraform_managed_resource_<RULESET_ID>`, `id = "zone/<zone ID>/<RULESET_ID>"` (ID format from the v4.52.10 provider's `ImportState`); signed commit; `terraform validate` under 1.5.7
+    - Ruleset ID: the suffix of the resource name that `cf-terraforming` generated in `cloudflare_ruleset.tf`. No local Cloudflare token existed, so no API lookup was made with the 7.16 token; the CU-C1 Proposed_Run refresh confirms the ID (1 to import, no attribute diff). The ID stays in the private repository and Operator Records only
+    - This sets the CU-C1 gate in 7.18 and 7.19: 1 to import, 0 to add, 0 to change, 0 to destroy
+    - Wave 36 · Depends on: 7.15, 2.6
+    - _Requirements: 15.16, 15.30, 16.8_
+    - _Design: CU-C1; Phase 1 and Phase 2 decisions DV-1, DV-2_
+
+  - [x] 7.30 [agent+approval] Open the CU-G2 pull request (tf-gate accepts the Spacelift app only)
+    - Stop and request confirmation: push branch `cu-g2-tf-gate-app-filter` to `crgomez/AmplifyAppResume` and open a pull request against `master`; the change is `.github/workflows/tf-gate.yml` only, so AWS_Stack starts no run
+    - Content: check runs filtered by name and by app ID 1021393 (`us-spacelift-io`, hard-coded in the job `env:`); the commit-status fallback and `statuses: read` removed; stubbed-`gh` matrix of 16 cases passes
+    - Rollback: close the pull request and delete the remote branch
+    - Wave 43 · Depends on: 7.24
+    - _Requirements: 15.23, 15.24, 16.2, 16.16_
+    - _Design: Branch protection and the tf-gate workflow; DV-4_
+
+  - [x] 7.31 [operator] Merge CU-G2
+    - Confirm `tf-gate` passed on its own pull request; merge; record that AWS_Stack started no tracked run for the merge commit; audit the merged workflow against the intended change (RL-CUG2-001)
+    - Rollback: revert CU-G2
+    - Wave 44 · Depends on: 7.30
+    - _Requirements: 15.3, 15.24, 16.16_
+    - _Design: Branch protection and the tf-gate workflow; DV-4_
+
+  - [x] 7.32 [agent+approval] Open the CU-G3 pull request (tf-gate accepts a zero-change plan)
+    - Trigger: the 7.26 `tf-files/` test pull request, whose zero-change Proposed_Run Spacelift reported as `neutral` "Plan contains no changes"
+    - Content: `.github/workflows/tf-gate.yml` only; pass on `neutral` only with that exact title from app ID 1021393 (`SPACELIFT_NOCHANGE_TITLE`); every other completed result fails and logs conclusion and title; stubbed-`gh` matrix of 22 cases passes
+    - Stop and request confirmation: push branch `cu-g3-tf-gate-nochange` and open a pull request against `master`. As run, the agent's push was refused by its action policy and the owner pushed and opened the pull request
+    - Rollback: close the pull request and delete the remote branch
+    - Wave 46 · Depends on: 7.26
+    - _Requirements: 15.23, 15.25, 16.2, 16.16_
+    - _Design: Branch protection and the tf-gate workflow; DV-6_
+
+  - [x] 7.33 [operator] Merge CU-G3 and update the `tf-files/` test pull request
+    - Confirm `tf-gate` passed on its own pull request; merge; record that AWS_Stack started no tracked run for the merge commit
+    - Use GitHub "Update branch" on the `bp-test-tf` pull request (owner-approved) so its new head runs a new Proposed_Run against the fixed gate; 7.27 records the result
+    - Rollback: revert CU-G3
+    - Wave 47 · Depends on: 7.32
+    - _Requirements: 15.23, 15.25, 16.16_
+    - _Design: Branch protection and the tf-gate workflow › Test procedure; DV-6_
+
+- [x] 8. [agent] Checkpoint - Phase 1 complete
   - Ensure all tests pass, ask the user if questions arise.
   - Gate: CU-A1, CU-A2, and CU-C1 zero-change records exist; branch protection reads back on both branches; RL-FREE, RL-TOKEN, RL-BP, and RL-FORK drafts exist
-  - Wave 46
+  - Wave 49
   - _Requirements: 16.6_
 
-- [ ] 9. Phase 2 step 1: CU-A3 Content_Bucket and Log_Bucket
-  - [ ] 9.1 [agent+approval] Open the CU-A3 pull request
+- [x] 9. Phase 2 step 1: CU-A3 Content_Bucket and Log_Bucket
+  - [x] 9.1 [agent+approval] Open the CU-A3 pull request
     - Stop and request confirmation: push branch `cu-a3-content-buckets` to `crgomez/AmplifyAppResume` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role
     - Rebase onto `master`, `terraform init -backend=false`, re-validate, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
-    - Wave 47 · Depends on: 8, 2.3
+    - Runs after CU-R8 (tasks 9.5 and 9.6), so no `.tf` file it adds is ever served by Amplify. Rebase with `--onto` to drop the stale pre-rebase CU-A1 and CU-A2 commits
+    - Deviation (owner-approved, design DV-8): two Greptile P2 findings were fixed before merge: `DenyInsecureTransport` on the Log_Bucket policy, and a deny-only Content_Bucket policy with the same statement; the expected plan became 15 to add
+    - Wave 52 · Depends on: 9.6, 2.3
     - _Requirements: 16.9_
     - _Design: CU-A3_
 
-  - [ ] 9.2 [operator] Review, merge, and confirm CU-A3
+  - [x] 9.2 [operator] Review, merge, and confirm CU-A3
     - The plan creates only Content_Bucket and Log_Bucket resources and changes nothing on Legacy_Bucket or the roles; merge; confirm; the dependent Cloudflare_Stack run finishes with no changes
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - Rollback: if `crgomez-content` is taken, follow Requirement 3 criterion 11; otherwise revert CU-A3. Apply_Role has no `s3:DeleteBucket`, so after the revert the Operator deletes the empty buckets with owner credentials and confirms the next plan reports no changes
-    - Wave 48 · Depends on: 9.1
+    - Wave 53 · Depends on: 9.1
     - _Requirements: 3.1, 3.2, 3.3, 3.11, 16.9_
     - _Design: CU-A3; Error Handling_
 
-  - [ ] 9.3 [agent] Verify the CU-A3 gate
-    - Read back the Content_Bucket Public Access Block (four `true`), logging configuration (destination `crgomez-content-logs`, prefix `crgomez-content/`), ownership controls, versioning, encryption, lifecycle, and the Log_Bucket policy
+  - [x] 9.3 [agent] Verify the CU-A3 gate
+    - Read back the Content_Bucket Public Access Block (four `true`), logging configuration (destination `crgomez-content-logs`, prefix `crgomez-content/`), ownership controls, versioning, encryption, lifecycle, the Log_Bucket policy, and the Content_Bucket policy (`DenyInsecureTransport` only)
+    - Confirm later that log objects arrive under the prefix, which shows the Log_Bucket `DenyInsecureTransport` statement does not block delivery (confirmed with 15.2)
     - Unauthenticated request to `https://crgomez-content.s3.us-west-2.amazonaws.com/`: TLS completes with no name mismatch and an S3 HTTP status returns
-    - Wave 49 · Depends on: 9.2
+    - Wave 54 · Depends on: 9.2
     - _Requirements: 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10_
     - _Design: CU-A3; Testing Strategy › Test layers (read-backs)_
 
-  - [ ] 9.4 [agent] Capture the CloudTrail evidence for the first AWS_Stack apply after Phase 1
+  - [x] 9.4 [agent] Capture the CloudTrail evidence for the first AWS_Stack apply after Phase 1
     - Run the two design queries for the CU-A3 apply window (run ID and window recorded by 9.2); save output to `~/crgomez-ops/records/cloudtrail-cu-a3.json` well inside the 90-day Event History window; draft RL-CLOUDTRAIL-001
     - Pass: every S3 bucket-configuration write shows the Apply_Role session and none shows the AdministratorAccess IAM user
-    - Wave 49 · Depends on: 9.2
+    - Query the username `<run-id>@<stack>@<account-name>` (the session name), not the bare run ID, and read IAM events in `us-east-1` (design: CloudTrail evidence)
+    - Wave 54 · Depends on: 9.2
     - _Requirements: 15.29_
     - _Design: CloudTrail evidence; risk R-5_
 
-- [ ] 10. Phase 2 step 2: content migration (Operator procedure)
-  - [ ] 10.1 [agent+approval] Copy the three objects and upload the Canary_Object
+  - [x] 9.5 [agent+approval] Open the CU-R8 pull request (Amplify publishes only the Site files)
+    - Runs before 9.1, so no `.tf` file that CU-A3 or CU-A4 adds is ever served (design risk R-8, DV-7)
+    - Pre-work, each owner-approved and recorded in the Run Log: a fresh no-change tracked run on both stacks (RL-DRIFT-001), deletion of merged branches and their worktrees (RL-BRANCH-CLEANUP-001), and removal of three repository webhooks for deleted Amplify apps (RL-HOOKS-001)
+    - Content: repository-root `amplify.yml` only: the console buildSpec with the frontend build commands changed to copy `index.html`, `minimalist-sample.html`, `css/`, and `js/` into `dist/` and list the eight files (a missing file fails the build), and `baseDirectory: dist`; backend phase, version, and cache unchanged. Dry run on `git archive` of `master`: `dist/` holds exactly the eight Site files, byte-identical to git
+    - Stop and request confirmation: push branch `cu-r8-amplify-allowlist` to `crgomez/AmplifyAppResume` and open a pull request against `master`; nothing under `tf-files/`, so AWS_Stack starts no run and `tf-gate` passes without one
+    - Rollback: close the pull request and delete the remote branch
+    - Wave 50 · Depends on: 8
+    - _Requirements: 15.4, 16.2, 16.16_
+    - _Design: Phase and Change_Unit map (CU-R8); risk R-8; DV-7, DV-15_
+
+  - [x] 9.6 [operator] Merge CU-R8 and run the post-merge probe
+    - Merge; then run `bash ~/crgomez-ops/phase2/93-r8-post-merge-probe.sh` (read-only): the Amplify job for the merge commit succeeds using `amplify.yml`; on the Amplify default domain and on `www.crgomez.com` the eight Site files return 200 with the bytes in git, and `/README.md`, `/amplify/team-provider-info.json`, `/amplify.yml`, and the `/tf-files/` paths return 404; record that AWS_Stack ignored the merge commit
+    - Rollback: revert CU-R8; the next build publishes the whole checkout again
+    - Wave 51 · Depends on: 9.5
+    - _Requirements: 15.3, 15.4, 16.16_
+    - _Design: Phase and Change_Unit map (CU-R8); risk R-8_
+
+- [x] 10. Phase 2 step 2: content migration (Operator procedure)
+  - [x] 10.1 [agent+approval] Copy the three objects and upload the Canary_Object
     - Stop and request confirmation: three `get-object` downloads from bucket `crgomez.com` and four `put-object` requests to bucket `crgomez-content` (`docs/resume.pdf`, `img/hero-banner.png`, `img/favicon.png`, `docs/access-canary.txt`); account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ
     - Run `bash ~/crgomez-ops/publish/migrate.sh`: it re-reads the Content_Bucket Public Access Block (four `true`), downloads each source with `fetch-legacy.sh`, uploads each local file with `put.sh` and the design's metadata, and uploads the canary with `Content-Type: text/plain`
     - Rollback: re-upload any mismatching object with explicit metadata (Requirement 4 criterion 8); no object is anonymously readable before CU-A4
-    - Wave 50 · Depends on: 9.3, 9.4, 1.5
+    - Wave 55 · Depends on: 9.3, 9.4, 1.5
     - _Requirements: 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.11, 16.10_
     - _Design: Phase 2 step 2: content migration_
 
-  - [ ] 10.2 [agent] Verify the content migration gate
+  - [x] 10.2 [agent] Verify the content migration gate
     - From `records/migration.log`: size equals the recorded source size, and the base64 SHA-256 of each `source` line equals the matching `upload` line and the `head-object` `sha256_b64`; `Content-Type`, `Cache-Control`, and (resume) `Content-Disposition` equal the required values; the canary reads back `text/plain`
     - Record that version history stays in Legacy_Bucket only; write each published key's `version_id` from the read-back into `content_current_versions` in `records/nat-inputs.json`
-    - Wave 51 · Depends on: 10.1
+    - Wave 56 · Depends on: 10.1
     - _Requirements: 4.6, 4.7, 4.8, 4.9, 4.10, 4.11_
     - _Design: Phase 2 step 2: content migration; Data Models › Negative_Access_Test inputs_
 
-- [ ] 11. Phase 2 step 3: CU-A4 Content_Bucket policy and delivery checks
-  - [ ] 11.1 [agent+approval] Open the CU-A4 pull request
+- [x] 11. Phase 2 step 3: CU-A4 Content_Bucket policy and delivery checks
+  - [x] 11.1 [agent+approval] Open the CU-A4 pull request
     - Stop and request confirmation: push branch `cu-a4-content-policy` to `crgomez/AmplifyAppResume` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role
     - Re-fetch `https://www.cloudflare.com/ips-v4` and confirm the set still equals `tf-files/cloudflare-ipv4.json`; rebase onto `master`, `terraform init -backend=false`, re-validate, push, `gh pr create`
+    - CU-A4 updates the Content_Bucket policy that CU-A3 created (design DV-8): resolve the rebase to one policy resource and one data source with three statements, and select the `NotResource` Deny in the Requirement 5 criterion 13 precondition with `can(s.NotResource)`; expected plan 0 to add, 1 to change, 0 to destroy
     - Rollback: close the pull request and delete the remote branch
-    - Wave 51 · Depends on: 10.1, 2.4
+    - Wave 56 · Depends on: 10.1, 2.4
     - _Requirements: 5.4, 16.2_
     - _Design: CU-A4_
 
-  - [ ] 11.2 [operator] Export the CU-A4 Proposed_Run plan as JSON
+  - [x] 11.2 [operator] Export the CU-A4 Proposed_Run plan as JSON
     - Save the plan JSON (`terraform show -json` output) to `~/crgomez-ops/records/cu-a4-plan.json`; it contains variable values and stays private
-    - Wave 52 · Depends on: 11.1
+    - Spacelift has no plan-JSON export (design DV-9). Before the pull request merges, either print a filtered `terraform show -json` from a temporary `after_plan` hook on one triggered Proposed_Run and remove the hook at once, or rebuild the plan JSON from `Run.changesV3(input:{changePhase:PLAN})`
+    - Deviation (owner-approved): PR #21 merged before this task, so the plan JSON was rebuilt from the planned changes of Proposed_Run 2 and the tracked run, which carry identical policy documents
+    - Wave 57 · Depends on: 11.1
     - _Requirements: 13.10_
     - _Design: Scanner_Gate observed and predicted results_
 
-  - [ ] 11.3 [agent] Inspect the rendered policy and run checkov against the planned policy
-    - From the plan JSON: the Allow resource list has exactly the three keys, Allow and `NotResource` sets are identical, the Canary_Object key is in neither, the `aws:SourceIp` list equals the committed 15 prefixes with no IPv6 entry; a difference blocks the merge
+  - [x] 11.3 [agent] Inspect the rendered policy and run checkov against the planned policy
+    - From the plan JSON: the Allow resource list has exactly the three keys, Allow and `NotResource` sets are identical, the Canary_Object key is in neither, the `aws:SourceIp` list equals the committed 15 prefixes with no IPv6 entry, and `DenyInsecureTransport` is the only other statement; a difference blocks the merge
     - Run `checkov` on the plan JSON; record whether `CKV_AWS_283` fires on the Content_Bucket policy, and if it does, record it in the permitted set with the Requirement 13 criterion 11 reason (draft RL-SCAN)
-    - Wave 53 · Depends on: 11.2
+    - Wave 58 · Depends on: 11.2
     - _Requirements: 4.11, 5.8, 5.13, 11.16, 13.10, 13.11_
     - _Design: Rendered policies; Scanner_Gate observed and predicted results_
 
-  - [ ] 11.4 [operator] Merge and confirm CU-A4
+  - [x] 11.4 [operator] Merge and confirm CU-A4
+    - Do not merge before 11.3 passes
     - Merge; confirm the tracked run; the dependent Cloudflare_Stack run finishes with no changes
-    - Rollback: revert CU-A4 (nothing yet depends on the Content_Bucket policy)
-    - Wave 54 · Depends on: 11.3, 10.2
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
+    - Rollback: revert CU-A4 (nothing yet depends on the Content_Bucket policy); the revert leaves the CU-A3 deny-only policy in place
+    - As run: the merge preceded 11.2 and 11.3, so their checks ran after the apply and passed; the policy read back equal to the plan (11.5)
+    - Wave 59 · Depends on: 11.3, 10.2
     - _Requirements: 5.1, 5.2, 5.3, 5.7, 16.9_
     - _Design: CU-A4_
 
-  - [ ] 11.5 [agent] Verify the CU-A4 policy read-back
+  - [x] 11.5 [agent] Verify the CU-A4 policy read-back
     - Read back the stored policy and the four Content_Bucket Public Access Block flags (all `true`); compare keys and prefixes with the committed files
     - Anonymous direct GET of `docs/resume.pdf` and of the canary from the workstation returns 403
-    - Wave 55 · Depends on: 11.4
+    - Wave 60 · Depends on: 11.4
     - _Requirements: 5.5, 5.6, 5.8, 5.9_
     - _Design: Rendered policies (decision table)_
 
-  - [ ] 11.6 [agent] Run the Owner_Access_Check after CU-A4
+  - [x] 11.6 [agent] Run the Owner_Access_Check after CU-A4
     - `bash ~/crgomez-ops/nat/owner_access_check.sh full`; every assertion must pass
     - On a canary failure, treat it as a Deny-scoping failure, halt, and ask the owner to revert CU-A4 (Requirement 11 criterion 19); on an archive failure, halt
-    - Wave 55 · Depends on: 11.4, 1.3
+    - Wave 60 · Depends on: 11.4, 1.3
     - _Requirements: 11.17, 11.18, 11.19_
     - _Design: Owner_Access_Check_
 
-  - [ ]* 11.7 [agent+approval] Dispatch `delivery-checks` once to confirm the drift job
+  - [x]* 11.7 [agent+approval] Dispatch `delivery-checks` once to confirm the drift job
     - Stop and request confirmation: `gh workflow run delivery-checks` on `crgomez/AmplifyAppResume`; `range-drift` passes and opens no issue, `synthetic` is skipped
-    - Wave 56 · Depends on: 11.5, 11.6
+    - As run (2026-12-10, after 13.7): `synthetic` ran and passed from a GitHub-hosted runner, because 13.7 had already enabled it
+    - Wave 61 · Depends on: 11.5, 11.6
     - _Requirements: 5.15, 5.17, 10.11_
 
-- [ ] 12. Phase 2 step 4: CU-C2 SSL/TLS mode
-  - [ ] 12.1 [operator] Record the current SSL/TLS mode and the origin hostname
+- [x] 12. Phase 2 step 4: CU-C2 SSL/TLS mode
+  - [x] 12.1 [operator] Record the current SSL/TLS mode and the origin hostname
     - Record the dashboard encryption mode and `ssl_automatic_mode`, and the CloudFront hostname that `www` and the apex point at, in `~/crgomez-ops/records/runlog/RL-SSL-001.txt`
-    - Wave 56 · Depends on: 11.5, 11.6
+    - Wave 61 · Depends on: 11.5, 11.6
     - _Requirements: 6.14_
     - _Design: SSL pre-checks and 526 rollback; risk R-1_
 
-  - [ ] 12.2 [agent+approval] Open the CU-C2 pull request
+  - [x] 12.2 [agent+approval] Open the CU-C2 pull request
     - Stop and request confirmation: push branch `cu-c2-ssl-strict` to `crgomez/Terraform-CF-WAF` and open a pull request against `main`; this starts a Cloudflare_Stack Proposed_Run that holds the write-capable `CLOUDFLARE_API_TOKEN`
     - Rebase onto `main`, `terraform init -backend=false`, re-validate, push, `gh pr create`; the diff holds only `zone_ssl.tf`
     - Rollback: close the pull request and delete the remote branch
-    - Wave 56 · Depends on: 11.5, 11.6, 2.7
+    - Wave 61 · Depends on: 11.5, 11.6, 2.7
     - _Requirements: 6.7_
     - _Design: CU-C2_
 
-  - [ ] 12.3 [agent] Run the origin certificate pre-checks
+  - [x] 12.3 [agent] Run the origin certificate pre-checks
     - Run the design `openssl s_client` checks against the recorded origin with SNI `www.crgomez.com` and `crgomez.com`: verify return code 0, `notAfter` in the future, SAN covers each name
     - A failure blocks the CU-C2 merge and halts the sequence
-    - Wave 57 · Depends on: 12.1
+    - Result: the first run (2026-12-06) failed for both names (the Amplify-managed certificate had expired in 2021); remediated by 12.6 to 12.8 (design DV-11); the re-run on 2026-12-07 passed
+    - Wave 62 · Depends on: 12.1
     - _Requirements: 6.15, 16.11_
     - _Design: SSL pre-checks and 526 rollback_
 
-  - [ ] 12.4 [operator] Merge and confirm CU-C2
+  - [x] 12.4 [operator] Merge and confirm CU-C2
     - The plan creates only `cloudflare_zone_settings_override.zone`; merge; confirm the Cloudflare_Stack run
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - Rollback: Requirement 6 criterion 16 (revert CU-C2, set the recorded mode in the dashboard at once)
-    - Wave 58 · Depends on: 12.2, 12.3
+    - Wave 66 · Depends on: 12.2, 12.3, 12.8
     - _Requirements: 6.7, 16.11_
     - _Design: CU-C2; risk R-1_
 
-  - [ ] 12.5 [agent] Verify the CU-C2 gate
+  - [x] 12.5 [agent] Verify the CU-C2 gate
     - `curl -sI https://www.crgomez.com/` returns 200; neither `www` nor `https://crgomez.com/` returns 526
     - On a 526, ask the owner to perform the 12.4 rollback and confirm `www` returns 200 before any later merge; draft RL-HALT
-    - Wave 59 · Depends on: 12.4
+    - Wave 67 · Depends on: 12.4
     - _Requirements: 6.16, 16.9_
     - _Design: SSL pre-checks and 526 rollback_
 
-- [ ] 13. Phase 2 step 5: CU-C3 Cloudflare delivery path
-  - [ ] 13.1 [operator] Inventory the rule phases CU-C3 takes over
+  - [x] 12.6 [agent+approval] Request the customer ACM certificate and open the CU-C2a pull request
+    - Trigger: the 12.3 failure (expired Amplify-managed origin certificate); owner "option 1"
+    - Stop and request confirmation: one `aws acm request-certificate` in `us-east-1` for `crgomez.com` and `*.crgomez.com`, RSA 2048, DNS validation, guarded by a send-once marker; account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ. Record the ARN and the validation record in Operator Records only
+    - Author CU-C2a in worktree `cu-c2a-acm-validation` of `crgomez/Terraform-CF-WAF`: `dns_acm_validation.tf` with one `cloudflare_record` for the validation CNAME, `proxied = false`; signed commit; `terraform validate` under 1.5.7
+    - Stop and request confirmation: push the branch and open a pull request against `main`; this starts a Cloudflare_Stack Proposed_Run that holds the write-capable `CLOUDFLARE_API_TOKEN`; expected plan 1 to add, 0 to change, 0 to destroy
+    - Timing: an unvalidated ACM request times out after 72 hours
+    - Rollback: close the pull request and delete the remote branch; delete the certificate while nothing uses it
+    - Wave 63 · Depends on: 12.3
+    - _Requirements: 6.15, 6.17, 16.16_
+    - _Design: CU-C2a; SSL pre-checks and 526 rollback; DV-11_
+
+  - [x] 12.7 [operator] Merge and confirm CU-C2a
+    - The Proposed_Run must report 1 to add, 0 to change, 0 to destroy; merge; confirm the Cloudflare_Stack run
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
+    - Confirm that the validation CNAME resolves on public resolvers and is not proxied, and that ACM reports the certificate ISSUED
+    - Rollback: revert CU-C2a (destroys only the record), then delete the certificate while nothing uses it
+    - Wave 64 · Depends on: 12.6
+    - _Requirements: 6.17, 15.20, 16.16_
+    - _Design: CU-C2a; DV-11_
+
+  - [x] 12.8 [agent+approval] Switch the Amplify domain to the customer certificate and re-run 12.3
+    - Stop and request confirmation: `aws amplify update-domain-association` for domain `crgomez.com` of the Amplify app in `us-west-2` with `--certificate-settings type=CUSTOM,customCertificateArn=<ARN>`, keeping the existing sub-domain settings; account check as in 12.6. As run, the owner ran the guarded switch and poll scripts
+    - Read the apex sub-domain `prefix` with a default of `""`, because the API omits it; poll until the domain reads `AVAILABLE` / `UPDATE_COMPLETE`
+    - Re-run the 12.3 commands: verify return code 0 for both names, `notAfter` in the future, SAN covering each name; confirm the certificate is in use by the Amplify domain and eligible for renewal
+    - Rollback: switch back to `AMPLIFY_MANAGED` only if the customer certificate misbehaves; the sequence then stays halted, because the managed certificate is expired
+    - Wave 65 · Depends on: 12.7
+    - _Requirements: 6.15, 6.17, 16.11_
+    - _Design: SSL pre-checks and 526 rollback; risk R-1; DV-11_
+
+- [x] 13. Phase 2 step 5: CU-C3 Cloudflare delivery path
+  - [x] 13.1 [operator] Inventory the rule phases CU-C3 takes over
     - Run the design inventory (dashboard or a local read-only token) for `http_request_cache_settings`, `http_response_headers_transform`, and Cloud Connector rules; draft RL-RULES; any existing rule is declared in CU-C3 or recorded for removal before merge
-    - Wave 60 · Depends on: 12.5
+    - As run (design DV-12): no local read-only token existed and Spacelift tasks are unavailable on the Free tier, so the owner read the three lists in the dashboard; all were empty
+    - Wave 68 · Depends on: 12.5
     - _Requirements: 6.12, 6.13_
     - _Design: CU-C3 (pre-merge inventory)_
 
-  - [ ] 13.2 [operator] Confirm the zone Caching Level is Standard
+  - [x] 13.2 [operator] Confirm the zone Caching Level is Standard
     - In the dashboard (Caching → Configuration) or through the read-only API (`settings/cache_level` must read `aggressive`), confirm the zone's Caching Level is Standard, not "Ignore Query String" or "No Query String"; record the value in RL-RULES
     - Otherwise the Negative_Access_Test's unique `nat=<nonce>` query string would not change the cache key and its `cf-cache-status != HIT` assertion would fail; any other value blocks the CU-C3 merge until the owner decides. This task reads the setting and changes nothing
-    - Wave 60 · Depends on: 12.5
+    - Wave 68 · Depends on: 12.5
     - _Requirements: 11.12_
     - _Design: CU-C3 (pre-merge inventory, Caching Level)_
 
-  - [ ] 13.3 [agent+approval] Open the CU-C3 pull request
+  - [x] 13.3 [agent+approval] Open the CU-C3 pull request
     - Stop and request confirmation: push branch `cu-c3-delivery-path` to `crgomez/Terraform-CF-WAF` and open a pull request against `main`; this starts a Cloudflare_Stack Proposed_Run that holds the write-capable `CLOUDFLARE_API_TOKEN`
     - Rebase onto `main`, `terraform init -backend=false`, re-validate, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
-    - Wave 60 · Depends on: 12.5, 2.8
+    - Wave 68 · Depends on: 12.5, 2.8
     - _Requirements: 6.1, 6.2_
     - _Design: CU-C3_
 
-  - [ ] 13.4 [operator] Merge and confirm CU-C3
+  - [x] 13.4 [operator] Merge and confirm CU-C3
     - Merge; confirm the Cloudflare_Stack run (record, connector rules, two rulesets)
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - Rollback: revert CU-C3; Site still points at Legacy_Bucket, so visitors are unaffected
-    - Wave 61 · Depends on: 13.1, 13.2, 13.3
+    - Wave 69 · Depends on: 13.1, 13.2, 13.3
     - _Requirements: 6.1, 6.2, 6.8, 6.10, 16.9_
     - _Design: CU-C3_
 
-  - [ ] 13.5 [operator] Purge the resume URL and read the zone SSL mode
+  - [x] 13.5 [operator] Purge the resume URL and read the zone SSL mode
     - Purge `https://field.crgomez.com/docs/resume.pdf` by URL (dashboard or local purge token, design O-12); record the UTC purge time in `~/crgomez-ops/records/purge-cu-c3.txt`; record that the zone SSL mode reads `strict`
-    - Wave 62 · Depends on: 13.4
+    - Wave 70 · Depends on: 13.4
     - _Requirements: 5.14, 6.6, 10.4_
     - _Design: Delivery verification_
 
-  - [ ] 13.6 [agent] Verify the delivery-path gate (purge and retrieve)
+  - [x] 13.6 [agent] Verify the delivery-path gate (purge and retrieve)
     - GET the purged URL through the Edge: HTTP 200, body length 221604, `cf-ray` present, no `x-amz-request-id` or `x-amz-id-2`; GET `img/favicon.png` and `img/hero-banner.png` with the same checks; GET the canary through the Edge and require 403 with an S3 `AccessDenied` body; draft RL-DELIVERY
     - On failure, ask the owner to revert CU-C3 and halt
-    - Wave 63 · Depends on: 13.5
+    - Wave 71 · Depends on: 13.5
     - _Requirements: 5.14, 6.4, 6.5, 6.6, 16.12_
     - _Design: Delivery verification_
 
-  - [ ] 13.7 [agent+approval] Enable the Synthetic_Check
+  - [x] 13.7 [agent+approval] Enable the Synthetic_Check
     - Stop and request confirmation: `gh variable set SYNTHETIC_CHECK_ENABLED --body true` on `crgomez/AmplifyAppResume`
     - Rollback: set the variable to `false`
-    - Wave 64 · Depends on: 13.6
+    - Wave 72 · Depends on: 13.6
     - _Requirements: 10.9, 10.11_
     - _Design: Delivery-checks workflow_
 
-  - [ ] 13.8 [operator] Check per-path analytics for Delivery_Host
+  - [x] 13.8 [operator] Check per-path analytics for Delivery_Host
     - Check whether Cloudflare analytics report per-path counts for `field.crgomez.com` on the current plan; draft RL-ANALYTICS, including the limitation statement if unavailable
-    - Wave 64 · Depends on: 13.6
+    - Wave 72 · Depends on: 13.6
     - _Requirements: 10.3, 10.7, 10.8_
     - _Design: Appendix A › RL-ANALYTICS_
 
-- [ ] 14. Phase 2 step 6: CU-S1 Site repoint
-  - [ ] 14.1 [agent+approval] Open the CU-S1 pull request
+- [x] 14. Phase 2 step 6: CU-S1 Site repoint
+  - [x] 14.1 [agent+approval] Open the CU-S1 pull request
     - Stop and request confirmation: push branch `cu-s1-site-repoint` to `crgomez/AmplifyAppResume` and open a pull request against `master`; the change is Site-only, so AWS_Stack starts no run and `tf-gate` passes without one
     - Rebase onto `master`; re-check the seven replacements and the zero-hit search; push; `gh pr create`; `tf-gate` passes
     - Rollback: close the pull request and delete the remote branch
-    - Wave 64 · Depends on: 13.6, 2.10
+    - Wave 72 · Depends on: 13.6, 2.10
     - _Requirements: 7.1, 7.8, 16.3_
     - _Design: Site repoint_
 
-  - [ ] 14.2 [operator] Merge CU-S1 and wait for the Amplify deploy
+  - [x] 14.2 [operator] Merge CU-S1 and wait for the Amplify deploy
     - Merge; wait until Amplify reports a successful build and deploy
+    - Listing ignored runs is unavailable on the Spacelift Free tier, so confirm that AWS_Stack ignored the merge by its unchanged tracked commit and the absence of runs and check runs for the merge commit
     - Rollback: revert CU-S1 and confirm the Amplify redeploy
-    - Wave 65 · Depends on: 14.1
+    - Wave 73 · Depends on: 14.1
     - _Requirements: 7.5, 16.9_
     - _Design: Site repoint_
 
-  - [ ] 14.3 [agent] Verify the Site repoint
+  - [x] 14.3 [agent] Verify the Site repoint
     - Each of the three distinct URLs: exactly 200, exact `Content-Type`, body length equal to the recorded size, `cf-ray` present, no redirect following, 10-second timeout, up to 3 retries 60 seconds apart; a 200 with `text/html` or without `cf-ray` fails
     - Deployed `https://www.crgomez.com/` holds exactly seven `https://field.crgomez.com/` references and zero `s3.us-west-2.amazonaws.com`
     - Record the UTC time of the passing verification in `~/crgomez-ops/records/window-start.txt`; on failure ask the owner to revert CU-S1
-    - Wave 66 · Depends on: 14.2
+    - Wave 74 · Depends on: 14.2
     - _Requirements: 7.5, 7.6, 7.7, 16.13_
     - _Design: Site repoint_
 
-  - [ ] 14.4 [agent] Run the second Negative_Access_Test (`post-repoint`)
+  - [x] 14.4 [agent] Run the second Negative_Access_Test (`post-repoint`)
     - Pull `master` into the local clone at `AMPLIFY_REPO` first; run `nat.py --phase post-repoint --run-label post-repoint` under `env -i` with `--out ~/crgomez-ops/records/nat-post-repoint.json`
     - Exit status 0 is required; a non-zero exit halts the sequence; draft RL-NAT-002
-    - Wave 67 · Depends on: 14.3
+    - Wave 75 · Depends on: 14.3
     - _Requirements: 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.13, 11.14, 11.15, 11.16, 16.13_
     - _Design: Negative_Access_Test and Owner_Access_Check_
 
-  - [ ] 14.5 [agent] Run the Owner_Access_Check with the second Negative_Access_Test
+  - [x] 14.5 [agent] Run the Owner_Access_Check with the second Negative_Access_Test
     - `bash ~/crgomez-ops/nat/owner_access_check.sh full`; a failure halts the sequence (Requirement 11 criterion 19)
-    - Wave 67 · Depends on: 14.3
+    - Wave 75 · Depends on: 14.3
     - _Requirements: 11.5, 11.13, 11.17, 11.18, 11.19_
     - _Design: Owner_Access_Check_
 
-  - [ ] 14.6 [operator] Refresh the social previews
+  - [x] 14.6 [operator] Refresh the social previews
     - Submit `https://crgomez.com/` to LinkedIn Post Inspector and the Facebook Sharing Debugger; confirm each preview renders the image from `field.crgomez.com`; record the result
-    - Wave 67 · Depends on: 14.3
+    - Deviation (owner-approved 2026-12-16, design DV-13): the owner has no Facebook account, so the Facebook step is the crawler user-agent fetch in Requirement 7 criterion 9
+    - Wave 75 · Depends on: 14.3
     - _Requirements: 7.9_
     - _Design: Site repoint_
 
-- [ ] 15. Phase 2 step 7: waiting window and CU-A5 final lockdown
-  - [ ] 15.1 [operator] Hold the 72-hour to 14-day window and sign off (time-triggered)
+- [x] 15. Phase 2 step 7: waiting window and CU-A5 final lockdown
+  - [x] 15.1 [operator] Hold the 72-hour to 14-day window and sign off (time-triggered)
     - CU-A5 merges no earlier than 72 hours and no later than 14 days after `records/window-start.txt`; confirm `records/phase0/interim-policy.json` is present
     - During the window repeat the LinkedIn and Facebook re-scrape and confirm each preview image URL resolves on Delivery_Host with HTTP 200; record RL-ACCEPT sign-off before CU-A5 merges
-    - Wave 68 · Depends on: 14.4, 14.5, 14.6
+    - Deviation (owner-approved 2026-12-16, design DV-13): the Facebook step is the crawler user-agent fetch (Requirement 8 criterion 2)
+    - Wave 76 · Depends on: 14.4, 14.5, 14.6
     - _Requirements: 8.1, 8.2, 8.6_
     - _Design: Final lockdown checks; Recorded decisions and statements (compatibility-loss acceptance)_
 
-  - [ ] 15.2 [agent] First log-delivery observation (time-triggered, at least 24 hours after the 13.5 purge)
+  - [x] 15.2 [agent] First log-delivery observation (time-triggered, at least 24 hours after the 13.5 purge)
     - Sync `s3://crgomez-content-logs/crgomez-content/` read-only into Operator Records and search for a `docs/resume.pdf` record timestamped after the purge
     - No record after 24 hours is a logging configuration failure: record it and raise it with the owner before CU-A5 merges
-    - Wave 68 · Depends on: 13.5, 14.4
+    - Wave 76 · Depends on: 13.5, 14.4
     - _Requirements: 10.1, 10.2, 10.4_
     - _Design: Delivery verification (logging check); Error Handling (log review helper)_
 
-  - [ ] 15.3 [agent] Monitor delivery during the window
+  - [x] 15.3 [agent] Monitor delivery during the window
     - Daily, read the `delivery-checks` run results with `gh run list` and spot-check the three Delivery_Host URLs as in 14.3
     - On any non-200 or `text/html` response, ask the owner to start the Requirement 8 criterion 5 rollback (revert CU-S1 first, then CU-A5 if applied) and draft RL-HALT
-    - Wave 68 · Depends on: 14.4, 14.5
+    - Wave 76 · Depends on: 14.4, 14.5
     - _Requirements: 8.5, 10.9, 10.10_
     - _Design: Error Handling (window row)_
 
-  - [ ] 15.4 [agent+approval] Open the CU-A5 pull request
+  - [x] 15.4 [agent+approval] Open the CU-A5 pull request
     - Stop and request confirmation: push branch `cu-a5-legacy-lockdown` to `crgomez/AmplifyAppResume` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role
     - Rebase onto `master`, `terraform init -backend=false`, re-validate, push, `gh pr create`
     - Rollback: close the pull request and delete the remote branch
-    - Wave 68 · Depends on: 14.4, 14.5, 2.5
+    - Wave 76 · Depends on: 14.4, 14.5, 2.5
     - _Requirements: 13.3_
     - _Design: CU-A5_
 
-  - [ ] 15.5 [operator] Merge and confirm CU-A5 inside the window
+  - [x] 15.5 [operator] Merge and confirm CU-A5 inside the window
     - The plan shows 1 to destroy (the interim policy) and 1 to change (the Public Access Block); merge; confirm
+    - Confirm the tracked run within 7 days of its creation; an unconfirmed run is discarded after 7 days
     - Rollback: Requirement 8 criterion 5 order (revert CU-S1 and confirm the redeploy, then revert CU-A5 so the flags return to `false` before the interim policy is re-applied, then confirm the Retained_Objects return 200)
-    - Wave 69 · Depends on: 15.1, 15.2, 15.3, 15.4
+    - Wave 77 · Depends on: 15.1, 15.2, 15.3, 15.4
     - _Requirements: 8.1, 8.5, 13.3, 16.9_
     - _Design: CU-A5; Error Handling_
 
-  - [ ] 15.6 [agent] Verify the final lockdown read-back
+  - [x] 15.6 [agent] Verify the final lockdown read-back
     - Run the design final-lockdown check (sources `lib.sh`): `get-bucket-policy` on `crgomez.com` reports `NoSuchBucketPolicy` and all four Public Access Block flags read `True`
-    - Wave 70 · Depends on: 15.5
+    - Wave 78 · Depends on: 15.5
     - _Requirements: 8.3_
     - _Design: Final lockdown checks_
 
-  - [ ] 15.7 [agent] Run the third Negative_Access_Test (`post-lockdown`)
+  - [x] 15.7 [agent] Run the third Negative_Access_Test (`post-lockdown`)
     - `nat.py --phase post-lockdown --run-label post-lockdown` under `env -i` with `--out ~/crgomez-ops/records/nat-post-lockdown.json`; every Legacy_Bucket request, including the three Retained_Objects, returns 403
     - Exit status 0 completes the sequence; a non-zero exit halts it; draft RL-NAT-003
-    - Wave 71 · Depends on: 15.6
+    - Wave 79 · Depends on: 15.6
     - _Requirements: 8.4, 11.9, 16.9_
     - _Design: Negative_Access_Test and Owner_Access_Check › Assertion matrix by run_
 
-  - [ ] 15.8 [agent] Run the Owner_Access_Check with the third Negative_Access_Test
+  - [x] 15.8 [agent] Run the Owner_Access_Check with the third Negative_Access_Test
     - `bash ~/crgomez-ops/nat/owner_access_check.sh full`; a failure halts the sequence
-    - Wave 71 · Depends on: 15.6
+    - Wave 79 · Depends on: 15.6
     - _Requirements: 11.5, 11.13, 11.17, 11.18, 11.19_
     - _Design: Owner_Access_Check_
 
-- [ ] 16. [agent] Checkpoint - Phase 2 complete
+- [x] 16. [agent] Checkpoint - Phase 2 complete
   - Ensure all tests pass, ask the user if questions arise.
   - Gate: RL-NAT-003 reports exit 0, the third Owner_Access_Check passed, and the final-lockdown read-back passed (Requirement 16 criterion 9 step 7)
-  - Wave 72
+  - Wave 80
   - _Requirements: 16.9_
 
 - [ ] 17. Closing evidence
-  - [ ] 17.1 [agent] Evaluate the Scanner_Gate on the final configuration
+  - [x] 17.1 [agent] Evaluate the Scanner_Gate on the final configuration
     - Run `checkov` and `trivy` on `tf-files/` at `master` after CU-A5; required-zero list empty; every other finding in the permitted set as decided in 4.4; any new finding is remediated or recorded with a reason; finalize RL-SCAN with tool versions
-    - Wave 73 · Depends on: 16, 4.4
+    - Wave 81 · Depends on: 16, 4.4
     - _Requirements: 13.6, 13.7, 13.8, 13.9, 13.11_
     - _Design: Scanner_Gate observed and predicted results_
 
-  - [ ] 17.2 [agent] Capture the CloudTrail evidence for the CU-A5 apply
+  - [x] 17.2 [agent] Capture the CloudTrail evidence for the CU-A5 apply
     - Run the design queries for the CU-A5 apply window; save to `~/crgomez-ops/records/cloudtrail-cu-a5.json`; confirm `cloudtrail-cu-a3.json` from 9.4 exists; draft RL-CLOUDTRAIL-002
-    - Wave 73 · Depends on: 16
+    - Wave 81 · Depends on: 16
     - _Requirements: 15.29_
     - _Design: CloudTrail evidence; risk R-5_
 
-  - [ ] 17.3 [agent+approval] Author and open the DOC-2 pull request
+  - [-] 17.3 [agent+approval] Author and open the DOC-2 pull request
     - Add the Phase 1 and Phase 2 Run Log summaries to `design.md` Appendix A › Entries from the drafts in `records/runlog/`, following the Appendix A rules; if 7.13 applied the D-3 contingency, also fold A-11 into `requirements.md`; run `validate_spec_format` on every changed spec file
     - Stop and request confirmation: push the DOC-2 branch to the public repository `crgomez/AmplifyAppResume` and open a pull request against `master`; show the diff first and confirm it holds no identifier the Appendix A rules exclude
+    - 7.13 did not apply the D-3 contingency, so A-11 is not folded; DOC-2 also folds the Phase 1 and Phase 2 decisions DV-1 to DV-16 (design open items A-15 to A-22)
     - Rollback: close the pull request and delete the remote branch
-    - Wave 74 · Depends on: 17.1, 17.2
+    - Wave 82 · Depends on: 17.1, 17.2
     - _Requirements: 6.6, 10.8, 13.9, 15.9, 15.13, 15.25, 15.29_
     - _Design: Appendix A: Run Log; open items A-9, A-11_
 
   - [ ] 17.4 [operator] Merge DOC-2
     - Rollback: revert the merge commit
-    - Wave 75 · Depends on: 17.3
+    - Wave 83 · Depends on: 17.3
     - _Requirements: 16.1_
     - _Design: Open items › A-9_
 
 - [ ] 18. [agent] Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
-  - Wave 76
+  - Wave 84
   - _Requirements: 16.9_
 
 - [ ] 19. Scheduled and conditional follow-ups (time-triggered; do not dispatch before the trigger)
   - [ ] 19.1 [agent+approval] Delete the legacy Terraform state object (trigger: 30 days after the date in `records/state-migration-verified.txt`)
     - Stop and request confirmation: delete `crgomez/terraform.tfstate` and every noncurrent version of it in bucket `crgomez.com-state`; the bucket itself stays; account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ
     - Rollback: none in S3; `records/aws.tfstate` remains as the snapshot
-    - Wave 77 · Depends on: 18, 7.11
+    - Wave 85 · Depends on: 18, 7.11
     - _Requirements: 15.19_
     - _Design: Phase 1 step 4 (AWS-side equivalents)_
 
   - [ ] 19.2 [operator] Review the Log_Bucket records (recurring, at least every 30 days)
     - Run the design log review helper (sources `lib.sh` and `records/paths.txt`) with owner credentials; inspect the output; for any non-Cloudflare source with a 2xx, record key, address, status, and timestamp in Operator Records and treat it as an Edge bypass
-    - Wave 77 · Depends on: 18
+    - Wave 85 · Depends on: 18
     - _Requirements: 10.5, 10.6_
     - _Design: Error Handling (log review helper)_
 
   - [ ] 19.3 [operator] Review a halted sequence (conditional, standing)
     - Applies only while the sequence is halted under Requirement 16 criterion 14, from any wave; it is dispatched out of wave order when a halt begins
     - Record the halted step and start date in RL-HALT; review at least every 14 days and record resume, roll back further, or stay halted, plus any open Spacelift runs
-    - Wave 77 · Depends on: a halt (no task)
+    - Wave 85 · Depends on: a halt (no task)
     - _Requirements: 16.14, 16.15_
     - _Design: Error Handling; Appendix A › RL-HALT_
 
@@ -914,6 +1038,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
 - No version-specific delete and no noncurrent-expiry lifecycle rule touches Legacy_Bucket for at least 90 days after task 3.12 (Requirement 2 criterion 6).
 - Conditional tasks 3.9 and 19.3 sit in waves so the graph covers every task, but they run only when triggered. On the normal path, 3.9 is closed as not required.
 - A merge to `master` that touches `tf-files/` also queues a Cloudflare_Stack tracked run through the stack dependency. The Operator lets it finish with no changes, and discards it if it shows an unexpected delta.
+- DOC-2 added tasks 7.29 to 7.33, 9.5, 9.6, and 12.6 to 12.8 for work done under Requirement 16 criterion 16 and the DV decisions in the design. Their IDs are appended to their groups, so 9.5 and 9.6 ran before 9.1, 12.6 to 12.8 ran between 12.3 and 12.4, and 7.29 ran before 7.18; the waves and the graph show the order. DOC-2 renumbered the waves from 44 on to fit them. No task ID changed.
 
 ## Task Dependency Graph
 
@@ -956,48 +1081,56 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     { "id": 33, "tasks": ["7.14"] },
     { "id": 34, "tasks": ["7.15"] },
     { "id": 35, "tasks": ["7.16"] },
-    { "id": 36, "tasks": ["7.17"] },
+    { "id": 36, "tasks": ["7.17", "7.29"] },
     { "id": 37, "tasks": ["7.18"] },
     { "id": 38, "tasks": ["7.19"] },
     { "id": 39, "tasks": ["7.20", "7.21"] },
     { "id": 40, "tasks": ["7.22"] },
     { "id": 41, "tasks": ["7.23"] },
     { "id": 42, "tasks": ["7.24"] },
-    { "id": 43, "tasks": ["7.25"] },
-    { "id": 44, "tasks": ["7.26", "7.28"] },
-    { "id": 45, "tasks": ["7.27"] },
-    { "id": 46, "tasks": ["8"] },
-    { "id": 47, "tasks": ["9.1"] },
-    { "id": 48, "tasks": ["9.2"] },
-    { "id": 49, "tasks": ["9.3", "9.4"] },
-    { "id": 50, "tasks": ["10.1"] },
-    { "id": 51, "tasks": ["10.2", "11.1"] },
-    { "id": 52, "tasks": ["11.2"] },
-    { "id": 53, "tasks": ["11.3"] },
-    { "id": 54, "tasks": ["11.4"] },
-    { "id": 55, "tasks": ["11.5", "11.6"] },
-    { "id": 56, "tasks": ["11.7", "12.1", "12.2"] },
-    { "id": 57, "tasks": ["12.3"] },
-    { "id": 58, "tasks": ["12.4"] },
-    { "id": 59, "tasks": ["12.5"] },
-    { "id": 60, "tasks": ["13.1", "13.2", "13.3"] },
-    { "id": 61, "tasks": ["13.4"] },
-    { "id": 62, "tasks": ["13.5"] },
-    { "id": 63, "tasks": ["13.6"] },
-    { "id": 64, "tasks": ["13.7", "13.8", "14.1"] },
-    { "id": 65, "tasks": ["14.2"] },
-    { "id": 66, "tasks": ["14.3"] },
-    { "id": 67, "tasks": ["14.4", "14.5", "14.6"] },
-    { "id": 68, "tasks": ["15.1", "15.2", "15.3", "15.4"] },
-    { "id": 69, "tasks": ["15.5"] },
-    { "id": 70, "tasks": ["15.6"] },
-    { "id": 71, "tasks": ["15.7", "15.8"] },
-    { "id": 72, "tasks": ["16"] },
-    { "id": 73, "tasks": ["17.1", "17.2"] },
-    { "id": 74, "tasks": ["17.3"] },
-    { "id": 75, "tasks": ["17.4"] },
-    { "id": 76, "tasks": ["18"] },
-    { "id": 77, "tasks": ["19.1", "19.2", "19.3"] }
+    { "id": 43, "tasks": ["7.25", "7.30"] },
+    { "id": 44, "tasks": ["7.31"] },
+    { "id": 45, "tasks": ["7.26", "7.28"] },
+    { "id": 46, "tasks": ["7.32"] },
+    { "id": 47, "tasks": ["7.33"] },
+    { "id": 48, "tasks": ["7.27"] },
+    { "id": 49, "tasks": ["8"] },
+    { "id": 50, "tasks": ["9.5"] },
+    { "id": 51, "tasks": ["9.6"] },
+    { "id": 52, "tasks": ["9.1"] },
+    { "id": 53, "tasks": ["9.2"] },
+    { "id": 54, "tasks": ["9.3", "9.4"] },
+    { "id": 55, "tasks": ["10.1"] },
+    { "id": 56, "tasks": ["10.2", "11.1"] },
+    { "id": 57, "tasks": ["11.2"] },
+    { "id": 58, "tasks": ["11.3"] },
+    { "id": 59, "tasks": ["11.4"] },
+    { "id": 60, "tasks": ["11.5", "11.6"] },
+    { "id": 61, "tasks": ["11.7", "12.1", "12.2"] },
+    { "id": 62, "tasks": ["12.3"] },
+    { "id": 63, "tasks": ["12.6"] },
+    { "id": 64, "tasks": ["12.7"] },
+    { "id": 65, "tasks": ["12.8"] },
+    { "id": 66, "tasks": ["12.4"] },
+    { "id": 67, "tasks": ["12.5"] },
+    { "id": 68, "tasks": ["13.1", "13.2", "13.3"] },
+    { "id": 69, "tasks": ["13.4"] },
+    { "id": 70, "tasks": ["13.5"] },
+    { "id": 71, "tasks": ["13.6"] },
+    { "id": 72, "tasks": ["13.7", "13.8", "14.1"] },
+    { "id": 73, "tasks": ["14.2"] },
+    { "id": 74, "tasks": ["14.3"] },
+    { "id": 75, "tasks": ["14.4", "14.5", "14.6"] },
+    { "id": 76, "tasks": ["15.1", "15.2", "15.3", "15.4"] },
+    { "id": 77, "tasks": ["15.5"] },
+    { "id": 78, "tasks": ["15.6"] },
+    { "id": 79, "tasks": ["15.7", "15.8"] },
+    { "id": 80, "tasks": ["16"] },
+    { "id": 81, "tasks": ["17.1", "17.2"] },
+    { "id": 82, "tasks": ["17.3"] },
+    { "id": 83, "tasks": ["17.4"] },
+    { "id": 84, "tasks": ["18"] },
+    { "id": 85, "tasks": ["19.1", "19.2", "19.3"] }
   ]
 }
 ```
