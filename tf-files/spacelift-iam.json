@@ -3,7 +3,7 @@
   "apply_role": "spacelift-crgomez-apply",
   "plan_policy_name": "terraform-aws-plan",
   "apply_policy_name": "terraform-aws-apply",
-  "managed_buckets": ["crgomez.com", "crgomez-content", "crgomez-content-logs"],
+  "managed_buckets": ["crgomez.com", "crgomez-content", "crgomez-content-logs", "crgomez.com-state"],
   "s3_bucket_read_actions": [
     "s3:GetAccelerateConfiguration", "s3:GetBucketAcl", "s3:GetBucketCORS",
     "s3:GetBucketLocation", "s3:GetBucketLogging", "s3:GetBucketObjectLockConfiguration",
