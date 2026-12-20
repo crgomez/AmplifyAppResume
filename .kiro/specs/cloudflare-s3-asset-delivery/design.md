@@ -51,6 +51,7 @@ Each finding is cited and applied in the section named. Content was rephrased fo
 14. **GitHub branch protection** is available for private repositories only on paid GitHub plans; on GitHub Free it covers public repositories only ([about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/defining-the-mergeability-of-pull-requests/about-protected-branches)). See open item A-3.
 15. **AWS public-policy evaluation.** A policy conditioned on `aws:SourceIp` is non-public unless a range is broader than `/8` (IPv4) or `/32` (IPv6) ([Blocking public access, "The meaning of public"](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)). `aws:PrincipalType` is `Anonymous` for unsigned requests ([global condition keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-principaltype)). A `BucketOwnerEnforced` log destination needs a bucket policy for `logging.s3.amazonaws.com` ([enable server access logging](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html)). S3 bucket-level API calls are CloudTrail management events ([S3 CloudTrail events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html)), and Event History keeps 90 days ([viewing events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)).
 16. **`aws_s3_bucket.acl` is Optional and Computed** in provider v6 and is deprecated; removing it from configuration produces no diff (provider source `internal/service/s3/bucket.go`). The v6 upgrade guide changes nothing else this configuration uses ([v6 upgrade guide](https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/guides/version-6-upgrade.html.markdown)).
+17. **Lifecycle `expiration.date` needs a full RFC 3339 timestamp (found in CU-A6).** The `aws` 6.73.0 documentation for `aws_s3_bucket_lifecycle_configuration` describes `expiration.date` as a date, but the schema type is an RFC 3339 timestamp: `date = "2026-12-29"` fails `terraform validate` with "Invalid RFC3339 String Value", and `date = "2026-12-29T00:00:00Z"` validates. S3 accepts only midnight UTC for a lifecycle date. `NoncurrentVersionExpiration` has no date form, only a day count, which is the cause of deviation DV-17.
 
 ### Owner-overridable design decisions
 
@@ -99,9 +100,23 @@ DOC-2 records the owner decisions and deviations made while Phases 1 and 2 ran. 
 | DV-11 | CU-C2a and a customer ACM certificate for the Amplify origin. Task 12.3 found the origin serving an expired Amplify-managed certificate, so Full (strict) would have returned 526. A DNS-validated ACM certificate in `us-east-1` was requested, CU-C2a added its validation CNAME (DNS only), and the Amplify domain was switched to it | Owner "option 1", 2026-12-06 | R6.17 added (A-22); risk R-1; [CU-C2a](#cu-c2a-acm-validation-record-for-the-origin-certificate); [SSL pre-checks](#ssl-pre-checks-and-526-rollback-requirement-6-criteria-14-16); tasks 12.6 to 12.8 |
 | DV-12 | Spacelift Free-tier limits found during Phase 2: Spacelift tasks are unavailable, so the CU-C3 rule inventory (task 13.1) came from the owner's dashboard check instead of a task; listing ignored runs is unavailable ("Your billing tier does not support listing ignored runs"), so a Site-only merge is checked through the stack's tracked commit and the absence of runs and check runs; plan JSON as in DV-9 | Recorded 2026-12-10 | [Spacelift Free-plan verdicts](#spacelift-free-plan-verdicts); CU-C3 inventory; tasks 13.1, 14.2 |
 | DV-13 | Facebook Sharing Debugger substitute. The owner has no Facebook account, so for Requirement 7 criterion 9 and Requirement 8 criterion 2 the page and its `og:image` were fetched with Facebook's crawler user agent `facebookexternalhit/1.1`, following redirects. This shows what Facebook's crawler receives; it does not refresh Facebook's cached preview | Owner, 2026-12-16 | R7.9 and R8.2 amended (A-20); [Site repoint](#site-repoint-requirement-7), [Final lockdown checks](#final-lockdown-checks-requirement-8); tasks 14.6, 15.1 |
-| DV-14 | Amplify PR previews stay on during development and are turned off at project close-out. They do not run while the repository is public and the app has an IAM service role ([PR previews](https://docs.aws.amazon.com/amplify/hosting/userguide/pr-previews.html)), so a local copy of the eight Site files served with `python3 -m http.server` is the working UI check | Owner, 2026-12-02 | Close-out item |
+| DV-14 | Amplify PR previews stay on during development and are turned off at project close-out. They do not run while the repository is public and the app has an IAM service role ([PR previews](https://docs.aws.amazon.com/amplify/hosting/userguide/pr-previews.html)), so a local copy of the eight Site files served with `python3 -m http.server` is the working UI check | Owner, 2026-12-02; turn-off approved 2026-12-20 | Close-out item. Turn-off on `master` done 2026-12-20T22:34Z by the owner: one `update-branch` call that changed only the PR preview setting (RL-AMPLIFY-001) |
 | DV-15 | Amplify findings. Builds arrive through the Amplify GitHub App, not through repository webhooks: the one live webhook for the current app answers 400 and builds still run. Three webhooks for deleted Amplify apps were removed on 2026-12-02 and builds continued (job 69). `amplify/team-provider-info.json` still names a deleted app and the backend phase still runs `amplifyPush --simple`; both are out of scope. The earlier inference that builds used a legacy OAuth connection is superseded | Owner-approved removal, 2026-12-02 | Risk R-8; Run Log RL-HOOKS-001 |
 | DV-16 | Optional follow-ups, not part of this spec and not applied: (1) strip `x-amz-version-id`, `x-amz-server-side-encryption`, and `x-amz-bucket-region` on `field.crgomez.com` by extending `cloudflare_ruleset.response_headers`; (2) if the domain sends no mail, publish SPF `v=spf1 -all` on the apex and DMARC `v=DMARC1; p=reject;` at `_dmarc`; (3) the residual `tf-gate` trust risk (R-13); (4) re-evaluate the Free-tier assumptions if the Spacelift plan changes; (5) the reverted `sensitive()` wrap on the trust policies (see CU-A2) | Owner, 2026-12-16 | None until adopted |
+
+### Close-out decisions and deviations (DOC-3)
+
+DOC-3 records the decisions made for task 19.1 and the project close-out. On 2026-12-16 the owner chose to run task 19.1 as an S3 Lifecycle configuration delivered through the normal Change_Unit process (CU-A6) instead of a manual delete, and on 2026-12-20 approved CU-A6 as drafted ("option 1"). The amendments are listed again under [Open items](#open-items-requiring-a-requirements-amendment) (A-23 to A-25).
+
+| ID | Decision or finding | Decided | Effect on the spec |
+| --- | --- | --- | --- |
+| D-4 | Role scope for Legacy_State_Bucket. Plan_Role's S3 bucket-level read set and Apply_Role's existing bucket-configuration write set (`S3BucketConfiguration`) also cover `arn:aws:s3:::crgomez.com-state`, the bucket ARN only. No delete action, no object ARN, no object action, and no new action. The role change was applied out of band with owner credentials under Requirement 15 criterion 11, from the exact policy documents that `tf-files/spacelift-iam.json` at the CU-A6 commit renders, before the CU-A6 pull request opened; the CU-A6 Proposed_Run and tracked run then planned no change to either role policy | Owner, 2026-12-20 | R15.8, R15.9 and the Apply_Role glossary entry amended (A-23); [credential map](#credential-map); [`spacelift-iam.json`](#tf-filesspacelift-iamjson) |
+| D-5 | Scanner exclusions for CU-A6: trivy `AWS-0089` (no access logging) and `AWS-0320` (dotted bucket name), scoped to `aws_s3_bucket.legacy_state` only, no expiry. Reasons: the bucket holds no live data and CU-A6 empties it; access logging needs a target bucket and a log-delivery grant, and CloudTrail management events already record configuration changes; the name predates this feature, S3 cannot rename a bucket, and no client addresses it by virtual-hosted HTTPS after the state migration. `AWS-0132` on `aws_s3_bucket_server_side_encryption_configuration.legacy_state` is already in the permitted set, which gives `AWS-0132` no bucket scope | Owner, 2026-12-20 | R13.7 amended (A-24); [Scanner_Gate](#scanner_gate-observed-and-predicted-results) |
+| DV-17 | Task 19.1 timing (owner-accepted, irreversible). `NoncurrentVersionExpiration` has no date option (research finding 17), so if the CU-A6 tracked run is confirmed before 2026-12-28T19:45Z (30 days after the CU-A1 gate), the four older noncurrent versions of `crgomez/terraform.tfstate`, written in 2022 and not held in Operator Records, are deleted before the 30-day trigger. The current version, which is the rollback copy and is also kept in Operator Records, is retained until 2026-12-29 by the `expire-legacy-state` date. As run: the tracked run was confirmed on 2026-12-20, so the deviation applies | Owner, 2026-12-16 (lifecycle) and 2026-12-20 (timing) | R15.19 amended (A-25); [CU-A6](#cu-a6-legacy_state_bucket-retention-by-s3-lifecycle-requirement-15-criterion-19); task 19.1 |
+
+With the same decision the owner treated Requirement 13 criterion 4 as not binding for CU-A6, because this feature did not create `crgomez.com-state` through the AWS CLI, so the four zero-change imports and the one new lifecycle resource ship as a single Change_Unit rather than being split.
+
+Close-out status (2026-12-20): Amplify PR previews on `master` are off; the owner ran the turn-off (DV-14) at 22:34Z (RL-AMPLIFY-001). Merged branches and their worktrees were cleaned up locally; the owner deleted the two merged remote branches, verified gone at 22:42Z (RL-BRANCH-CLEANUP-003). Task 19.1 stays open until the completion check reports zero versions and zero delete markers.
 
 ## Architecture
 
@@ -159,8 +174,8 @@ flowchart TB
 
 | Actor | Credential | Scope | Where it lives |
 | --- | --- | --- | --- |
-| AWS_Stack plan phase (tracked and proposed runs) | Plan_Role session via `…@read` External ID | S3 bucket-level read on the three bucket ARNs; four IAM read actions on the two role ARNs | Spacelift, minted per run |
-| AWS_Stack apply phase | Apply_Role session via `…@write` External ID | S3 bucket-configuration read and write on the three bucket ARNs; no object action; no IAM action | Spacelift, minted per run |
+| AWS_Stack plan phase (tracked and proposed runs) | Plan_Role session via `…@read` External ID | S3 bucket-level read on the four bucket ARNs (Legacy_State_Bucket added by CU-A6, D-4); four IAM read actions on the two role ARNs | Spacelift, minted per run |
+| AWS_Stack apply phase | Apply_Role session via `…@write` External ID | S3 bucket-configuration read and write on the four bucket ARNs (D-4); no delete action, no object action; no IAM action | Spacelift, minted per run |
 | Cloudflare_Stack (plan and apply) | Cloudflare API token | Only the zone with the crgomez.com zone ID; groups in [Cloudflare token](#cloudflare-api-token) | Write-only secret in Spacelift_Context `cloudflare-zone-token`, attached only to Cloudflare_Stack |
 | Operator | Owner AWS credentials (the AdministratorAccess IAM user) | Phase 0, role bootstrap, object content, Owner_Access_Check, CloudTrail reads | Operator workstation only |
 | Operator | Cloudflare dashboard session; optional local purge token (`Cache Purge` on the zone) | Purges, rule inventories, SSL read | Operator workstation only |
@@ -232,7 +247,9 @@ flowchart LR
   C3["CU-C3 field DNS, Cloud Connector,<br/>Cache_Rule, header transform"]
   S1["CU-S1 Site repoint<br/>NAT run 2, open 72 h-14 d window"]
   A5["CU-A5 Legacy final lockdown<br/>NAT run 3"]
+  A6["CU-A6 Legacy_State_Bucket retention<br/>(S3 Lifecycle, task 19.1)"]
   P0 --> P11 --> A1 --> A2 --> C1 --> BP --> R8 --> A3 --> MIG --> A4 --> C2A --> C2 --> C3 --> S1 --> A5
+  A5 -.->|"follow-up after the sequence"| A6
 ```
 
 | Step | Kind | Repository and paths | Content | Gate that must pass before the next step |
@@ -254,6 +271,7 @@ flowchart LR
 | CU-C3 | Change_Unit | Terraform-CF-WAF | `field` record, Cloud_Connector_Rule, Cache_Rule, response-header transform | R5.14 purge-and-retrieve; R6.6 |
 | CU-S1 | Change_Unit | AmplifyAppResume Site files only | Seven URL replacements in `index.html` | R7.5, R7.7, R7.8; NAT `post-repoint` exit 0 |
 | CU-A5 | Change_Unit | AmplifyAppResume `tf-files/` | Remove interim policy; Legacy PAB 4×`true` | R8.3; NAT `post-lockdown` exit 0. Sequence complete |
+| CU-A6 | Change_Unit (follow-up, task 19.1; after the sequence) | AmplifyAppResume `tf-files/s3_state_retention.tf`, `tf-files/spacelift-iam.json` | Import the Legacy_State_Bucket bucket, PAB, versioning, and SSE; add its lifecycle configuration; `managed_buckets` gains `crgomez.com-state` (role change out of band first, D-4) | Plan 4 to import, 1 to add, 0 to change, 0 to destroy, no IAM change; lifecycle read-back; R15.19 completion check (zero versions and zero delete markers) closes task 19.1 |
 
 ### Spacelift run flow with dependencies and confirmation
 
@@ -329,7 +347,7 @@ These are the statements the requirements delegate to the design document.
 
 **R-4: the public repository and Proposed_Runs.** A Proposed_Run executes repository code (providers, `external` data sources, hooks) with Plan_Role credentials. Controls: fork pull requests trigger no run by default and no push policy exists to override that; only collaborators can push branches; `feature:ignore_runtime_config` stops a branch from changing runtime settings; "Enable local preview" stays off; Plan_Role holds no write, permissions-management, or tagging action. Plan output stays in Spacelift run logs. Labels `feature:disable_pr_comments` and `feature:disable_pr_delta_comments` stop PR comments, and `ghenv:-` stops GitHub Deployments (DOC-1 printed this label as `ghenv: -`; the live label on both stacks has no space). Spacelift's check-run summary text is not documented; on the first test pull request the Operator records what the check run shows (Run Log RL-BP) and confirms that it contains no plan body. Observed: a zero-change plan's summary is the stack link and "No Changes" (RL-BP-001); a plan with changes shows the counts, for example "15 to add, 0 to change, 0 to destroy", and the resource addresses, with no attribute value or plan body (CU-A3, CU-A4, CU-A5, CU-C2a, CU-C2, CU-C3). Spacelift posted no PR comment, review, or GitHub Deployment on any pull request.
 
-**R-5: CloudTrail evidence expires.** Event History keeps management events for 90 days. The Requirement 15 criterion 29 query output is saved to Operator Records within that window. Both captures were saved on the day of the apply: CU-A3 (window expires 2027-03-02) and CU-A5 (expires 2027-03-16).
+**R-5: CloudTrail evidence expires.** Event History keeps management events for 90 days. The Requirement 15 criterion 29 query output is saved to Operator Records within that window. Every capture was saved on the day of the apply: CU-A3 (window expires 2027-03-02), CU-A5 (expires 2027-03-16), and CU-A6 (expires 2027-03-20).
 
 **R-6: Terraform 1.5.7 cap.** Features after 1.5 (`removed`, `for_each` in `import`, `terraform test`) are unavailable. The design uses none of them.
 
@@ -356,12 +374,13 @@ These are the statements the requirements delegate to the design document.
 | `tf-files/main.tf` | CU-A1 | `terraform` block with `required_providers` (`aws ~> 6.0`), provider with `allowed_account_ids = [var.aws_account_id]`; `backend` block and the `aws_caller_identity` data source removed |
 | `tf-files/.terraform.lock.hcl` | CU-A1 | Provider lock (Requirement 13 criterion 1) |
 | `tf-files/var.tf` | CU-A1, CU-A2, CU-A3 | Variables; `aws_account_id` added and `acl_value` removed in CU-A1 |
-| `tf-files/spacelift-iam.json` | CU-A2 | Single source for the integration-role names, bucket list, and action lists, read by `iam_spacelift.tf` and by the Operator renderer `render-iam.py` |
+| `tf-files/spacelift-iam.json` | CU-A2, CU-A6 (`managed_buckets` gains `crgomez.com-state`) | Single source for the integration-role names, bucket list, and action lists, read by `iam_spacelift.tf` and by the Operator renderer `render-iam.py` |
 | `tf-files/s3.tf` | CU-A1 (moved block, interim policy), CU-A2 (PAB, ACL), CU-A5 (final) | Legacy_Bucket |
 | `tf-files/iam_spacelift.tf` | CU-A2 | Plan_Role and Apply_Role with inline policies |
 | `tf-files/imports.tf` | CU-A2 | `import` blocks. Left in place afterwards; they are idempotent once the resources are in state |
 | `tf-files/s3_content.tf` | CU-A3 (bucket, configuration, deny-only policy), CU-A4 (policy Allow and `NotResource` Deny statements and preconditions) | Content_Bucket |
 | `tf-files/s3_logs.tf` | CU-A3 | Log_Bucket, its policy (log delivery and `DenyInsecureTransport`), lifecycle, logging target |
+| `tf-files/s3_state_retention.tf` | CU-A6 | Legacy_State_Bucket: `import` blocks and declarations for the bucket, PAB, versioning, and SSE; the lifecycle configuration that implements R15.19; the commented `rollback/` retention pattern |
 | `tf-files/published-documents.json` | CU-A4; later publishes | Published_Document list with media type, `Cache-Control`, disposition, size |
 | `tf-files/cloudflare-ipv4.json` | CU-A4; later range Change_Units | Cloudflare_Range_Allowlist |
 | `.github/workflows/delivery-checks.yml` | CU-A4 | Range_Drift_Workflow and Synthetic_Check |
@@ -1060,6 +1079,162 @@ resource "aws_s3_bucket_public_access_block" "legacy" {
   restrict_public_buckets = true
 }
 ```
+
+#### CU-A6: Legacy_State_Bucket retention by S3 Lifecycle (Requirement 15 criterion 19)
+
+Task 19.1 runs as this Change_Unit instead of a manual delete (owner decision 2026-12-16; CU-A6 approved as drafted 2026-12-20, decisions D-4, D-5, and DV-17). It adds `tf-files/s3_state_retention.tf` and appends `crgomez.com-state` to `managed_buckets` in `tf-files/spacelift-iam.json`. Expected and observed plan: 4 to import, 1 to add, 0 to change, 0 to destroy, with no change to the role policies (PR #25).
+
+- **Imports.** The bucket, its Public_Access_Block, versioning, and encryption are imported with zero changes, as hardened under R15.18 in task 7.2. Declaring the bucket without the other three makes trivy report `AWS-0086`, `AWS-0087`, `AWS-0091`, `AWS-0093`, and `AWS-0094` from the required-zero list, plus `AWS-0090`, so all four are imported. `prevent_destroy` keeps the bucket. Requirement 13 criterion 4 is treated as not binding here (see [Close-out decisions](#close-out-decisions-and-deviations-doc-3)), so the imports and the new lifecycle resource ship together.
+- **Roles.** `managed_buckets` drives both role policies, so the bucket must be listed for AWS_Stack to plan and apply it. Apply_Role holds no `iam:*` action, so the role change was applied out of band first (R15.11, D-4), and the CU-A6 runs planned no IAM change.
+- **Rules.** `expire-legacy-state` adds a delete marker on 2026-12-29 (the first midnight UTC after the 30-day trigger) and permanently deletes each noncurrent version one day after it becomes noncurrent. `cleanup-legacy-state-marker` removes the final delete marker once it is the only version left, because S3 does not accept `Date` and `ExpiredObjectDeleteMarker` in one `Expiration` element. `abort-incomplete-multipart-7d` is the bucket-wide rule checkov `CKV_AWS_300` needs (O-10). The date must be written as `2026-12-29T00:00:00Z` (research finding 17). Because a noncurrent rule has no date, the four older versions qualified as soon as the rule took effect (DV-17).
+- **Timing.** S3 Lifecycle actions are asynchronous, and AWS documents a possible delay between the eligibility date and the removal ([expiring objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html)). Expected: the four older noncurrent versions go within about two days of the apply; the delete marker on the current version appears on or after 2026-12-29; that version and then the marker are removed after it, typically by 2026-12-31 to 2027-01-02. After the apply, `head-object` on the key reports the expiry date 2026-12-29 and rule ID `expire-legacy-state`.
+- **Completion check.** `list-object-versions --bucket crgomez.com-state --prefix crgomez/terraform.tfstate` reports 0 versions and 0 delete markers (Operator script `~/crgomez-ops/phase2/131-state-retention-check.sh`, read-only, exit 0 only when done). That result closes task 19.1. The bucket itself stays.
+- **Rollback.** None in S3: versions that Lifecycle has deleted cannot be recovered; the current version stays in Operator Records. To stop the expiry before it runs, use a forward Change_Unit that sets `status = "Disabled"` on `expire-legacy-state`, merged and confirmed before 2026-12-29 to keep the current version.
+- **Never plain-revert a Change_Unit that adds `import` blocks after it is applied.** The revert removes the resources from configuration while they stay in state, so the next plan destroys them: here it would suspend versioning, delete the Public_Access_Block and the encryption configuration, and attempt to delete the bucket. Roll such a Change_Unit back forward, as above.
+
+`tf-files/s3_state_retention.tf` as merged (PR #25, merge commit e0e59748):
+
+```hcl
+# CU-A6: Legacy_State_Bucket retention (Requirement 15 criterion 19, task 19.1).
+# Owner decision 2026-12-16: task 19.1 runs as S3 Lifecycle rules applied through the normal
+# Change_Unit process (PR, AWS_Stack Proposed_Run, owner-confirmed Tracked_Run) instead of a
+# manual delete. The bucket stays (R15.19); only crgomez/terraform.tfstate and its versions go.
+# Rollback: none in S3. records/aws.tfstate (serial 4, the current version) stays the snapshot.
+#
+# Deviation from task 19.1 (owner accepted 2026-12-16; proposed DV-17): NoncurrentVersionExpiration
+# has no Date element, so the four older noncurrent versions (noncurrent since 2022) qualify as soon
+# as the rule takes effect, not on 2026-12-29. The current version (the snapshotted serial 4)
+# is kept until the date. There is no deviation if this configuration is applied on or after
+# 2026-12-28T19:45:00Z (records/state-migration-verified.txt + 30 days).
+#
+# The bucket and its existing PAB, versioning, and encryption settings are imported with zero
+# changes (Requirement 13 criterion 4). Declaring the bucket without them makes trivy report
+# AWS-0086/0087/0091/0093/0094 (Requirement 13 criterion 6 required-zero list) and AWS-0090.
+# Import IDs are literal strings because Terraform 1.5 accepts nothing else here; the bucket name
+# must also be in managed_buckets in spacelift-iam.json (Plan_Role and Apply_Role resources).
+import {
+  to = aws_s3_bucket.legacy_state
+  id = "crgomez.com-state"
+}
+import {
+  to = aws_s3_bucket_public_access_block.legacy_state
+  id = "crgomez.com-state"
+}
+import {
+  to = aws_s3_bucket_versioning.legacy_state
+  id = "crgomez.com-state"
+}
+import {
+  to = aws_s3_bucket_server_side_encryption_configuration.legacy_state
+  id = "crgomez.com-state"
+}
+resource "aws_s3_bucket" "legacy_state" {
+  bucket = "crgomez.com-state" # Legacy_State_Bucket
+  lifecycle {
+    prevent_destroy = true # R15.19: the bucket itself stays
+  }
+}
+# Values as read back on 2026-12-20 (R15.18 hardening, task 7.2).
+resource "aws_s3_bucket_public_access_block" "legacy_state" {
+  bucket                  = aws_s3_bucket.legacy_state.id
+  block_public_acls       = true
+  ignore_public_acls      = true
+  block_public_policy     = true
+  restrict_public_buckets = true
+}
+resource "aws_s3_bucket_versioning" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+resource "aws_s3_bucket_server_side_encryption_configuration" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+# S3 accepts one lifecycle configuration per bucket; this resource owns all of it.
+# The bucket had no lifecycle configuration before CU-A6 (NoSuchLifecycleConfiguration, 2026-12-20).
+resource "aws_s3_bucket_lifecycle_configuration" "legacy_state" {
+  bucket     = aws_s3_bucket.legacy_state.id
+  depends_on = [aws_s3_bucket_versioning.legacy_state]
+  # R15.19 / task 19.1. The filter is a key prefix: it also matches longer keys such as
+  # crgomez/terraform.tfstate.backup. On 2026-12-20 the bucket held only this one key.
+  # Date must be midnight UTC; 2026-12-29 is the first midnight after the 30-day trigger.
+  # On the date S3 adds a delete marker; the version it covers becomes noncurrent and is
+  # removed one day later. A date-based action keeps applying after the date while the rule
+  # is Enabled, so anything written later under this prefix is expired too.
+  rule {
+    id     = "expire-legacy-state"
+    status = "Enabled"
+    filter {
+      prefix = "crgomez/terraform.tfstate"
+    }
+    expiration {
+      date = "2026-12-29T00:00:00Z"
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+  }
+  # S3 does not accept Date and ExpiredObjectDeleteMarker in one Expiration element, so the
+  # final delete marker (once it is the only version left) is removed by a second rule.
+  rule {
+    id     = "cleanup-legacy-state-marker"
+    status = "Enabled"
+    filter {
+      prefix = "crgomez/terraform.tfstate"
+    }
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+  rule {
+    id     = "abort-incomplete-multipart-7d" # O-10; checkov CKV_AWS_300 requires a bucket-wide rule
+    status = "Enabled"
+    filter {}
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+# Reusable pattern: rollback/ prefix retention (owner decision 2026-12-16). Not applied to any
+# bucket yet. Because a bucket has exactly one lifecycle configuration, the pattern is a pair of
+# rule blocks added to that bucket's existing aws_s3_bucket_lifecycle_configuration, not a
+# separate resource or module (a second configuration resource would overwrite the first).
+# Requires versioning on the bucket; keep the bucket-wide abort-incomplete-multipart-7d rule.
+#
+#   rule {
+#     id     = "rollback-retain-30d"
+#     status = "Enabled"
+#     filter {
+#       prefix = "rollback/" # trailing slash: matches rollback/... only
+#     }
+#     expiration {
+#       days = 30 # current version gets a delete marker 30 days after it was written
+#     }
+#     noncurrent_version_expiration {
+#       noncurrent_days = 1 # then permanently deleted 1 day later
+#     }
+#   }
+#   rule {
+#     id     = "rollback-expired-delete-markers"
+#     status = "Enabled"
+#     filter {
+#       prefix = "rollback/"
+#     }
+#     expiration {
+#       expired_object_delete_marker = true
+#     }
+#   }
+#
+# The bucket must be in managed_buckets (spacelift-iam.json) for AWS_Stack to plan and apply it.
+```
+
+**Standard lifecycle pattern for rollback copies.** The commented `rollback/` rule pair at the end of the file (30 days, then the noncurrent version one day later, then the expired delete marker) is the standard pattern for rollback copies kept in a versioned bucket. A bucket has exactly one lifecycle configuration, so the pattern is added as two rule blocks to that bucket's existing `aws_s3_bucket_lifecycle_configuration`, not as a separate resource or module; the bucket keeps its bucket-wide abort rule and must be in `managed_buckets`. The pattern is not applied to any bucket.
 
 ### Rendered policies
 
@@ -1968,7 +2143,7 @@ As run, because the Terraform Cloud UI was unavailable (DV-1, Requirement 15 cri
 4. Add the `import` block to CU-C1 (task 7.29) and open CU-C1. Gate: the Proposed_Run and then the tracked run plan 1 to import, 0 to add, 0 to change, 0 to destroy; a fresh tracked run afterwards reports no changes.
 5. After the verification: delete the `TF_API_TOKEN` secret and revoke the old Cloudflare token at Cloudflare. CU-C1 has already deleted the workflow file. The Terraform Cloud token in the deleted secret cannot be revoked without Terraform Cloud; nothing uses it any more. A pre-feature branch that still carried the workflow file was deleted with owner approval. There is no `cf.tfstate` copy to delete. Rollback for the stack is: turn deletion protection off, delete the stack; the context and token are unaffected.
 
-The AWS-side equivalents after CU-A1 passes: retain Legacy_State_Bucket for 30 days, then delete `crgomez/terraform.tfstate` and all its noncurrent versions (R15.19).
+The AWS-side equivalents after CU-A1 passes: retain Legacy_State_Bucket for 30 days, then delete `crgomez/terraform.tfstate` and all its noncurrent versions (R15.19). The CU-A1 gate was verified on 2026-11-28T19:45Z, so the retention ends on 2026-12-28T19:45Z. The deletion is implemented by the S3 Lifecycle configuration in [CU-A6](#cu-a6-legacy_state_bucket-retention-by-s3-lifecycle-requirement-15-criterion-19), not by a manual delete.
 
 #### Phase 2 step 2: content migration (Requirement 4)
 
@@ -2164,7 +2339,7 @@ Then run the Negative_Access_Test with `--phase post-lockdown` (R8.4, R11.9).
 
 #### CloudTrail evidence (Requirement 15 criterion 29)
 
-The assume-role session name, and so the CloudTrail username, is `<run-id>@<stack>@<account-name>` (observed in RL-CLOUDTRAIL-001 and RL-CLOUDTRAIL-002), not the bare run ID that the DOC-1 text assumed ([AWS integration](https://docs.spacelift.io/integrations/cloud-providers/aws)). A lookup by the bare run ID returns no events. S3 bucket-configuration calls are recorded in `us-west-2`; IAM is a global service whose events are recorded in `us-east-1`, so the IAM reads of a plan appear only in a `us-east-1` lookup.
+The assume-role session name, and so the CloudTrail username, is `<run-id>@<stack>@<account-name>` (observed in RL-CLOUDTRAIL-001 to RL-CLOUDTRAIL-003), not the bare run ID that the DOC-1 text assumed ([AWS integration](https://docs.spacelift.io/integrations/cloud-providers/aws)). A lookup by the bare run ID returns no events. S3 bucket-configuration calls are recorded in `us-west-2`; IAM is a global service whose events are recorded in `us-east-1`, so the IAM reads of a plan appear only in a `us-east-1` lookup.
 
 ```bash
 #!/bin/bash
@@ -2179,7 +2354,7 @@ aws cloudtrail lookup-events "${P[@]}" \
   --start-time <apply-start> --end-time <apply-end> --query 'Events[?starts_with(EventName, `Put`) || starts_with(EventName, `Delete`) || starts_with(EventName, `Create`)].EventName'
 ```
 
-Pass: every S3 bucket-configuration write in the window shows `assumed-role/spacelift-crgomez-apply/<run-id>@<stack>@<account-name>`, and the second query returns no S3 bucket-configuration write, in `us-west-2` or `us-east-1`. The window is the apply phase plus five minutes on each side. A write that S3 rejects with `OperationAborted` (a conflicting concurrent operation on the same bucket) is retried by the provider and counts with the retry. The Operator avoids owner-credential bucket writes during that window. Output is saved to Operator Records within 90 days; Run Log RL-CLOUDTRAIL holds the summary.
+Pass: every S3 bucket-configuration write in the window shows `assumed-role/spacelift-crgomez-apply/<run-id>@<stack>@<account-name>`, and the second query returns no S3 bucket-configuration write, in `us-west-2` or `us-east-1`. The window is the apply phase plus five minutes on each side. A write that S3 rejects with `OperationAborted` (a conflicting concurrent operation on the same bucket) is retried by the provider and counts with the retry. The Operator avoids owner-credential bucket writes during that window. Output is saved to Operator Records within 90 days; Run Log RL-CLOUDTRAIL holds the summary. When a Change_Unit needs an out-of-band role change under Requirement 15 criterion 11 (CU-A6, D-4), the owner's `iam:PutRolePolicy` calls fall before the window and are recorded separately in the same capture, so they do not count against the pass condition.
 
 ### Negative_Access_Test and Owner_Access_Check
 
@@ -2570,7 +2745,7 @@ The single source for the integration roles (O-13, task 7.6). `iam_spacelift.tf`
   "apply_role": "spacelift-crgomez-apply",
   "plan_policy_name": "terraform-aws-plan",
   "apply_policy_name": "terraform-aws-apply",
-  "managed_buckets": ["crgomez.com", "crgomez-content", "crgomez-content-logs"],
+  "managed_buckets": ["crgomez.com", "crgomez-content", "crgomez-content-logs", "crgomez.com-state"],
   "s3_bucket_read_actions": [
     "s3:GetAccelerateConfiguration", "s3:GetBucketAcl", "s3:GetBucketCORS",
     "s3:GetBucketLocation", "s3:GetBucketLogging", "s3:GetBucketObjectLockConfiguration",
@@ -2588,7 +2763,7 @@ The single source for the integration roles (O-13, task 7.6). `iam_spacelift.tf`
 }
 ```
 
-Constraints: role and policy names equal the literal IDs in `imports.tf`; `managed_buckets` equals the three bucket names in `var.tf`; no action ends in `*`.
+Constraints: role and policy names equal the literal IDs in `imports.tf`; `managed_buckets` equals the three bucket names in `var.tf` plus Legacy_State_Bucket `crgomez.com-state`, which CU-A6 declares as a literal in `s3_state_retention.tf` (D-4); no action ends in `*`. A change to this file changes both role policies, so it is applied out of band first under Requirement 15 criterion 11. The block above equals `tf-files/spacelift-iam.json` on `master` after CU-A6.
 
 ### `~/crgomez-ops/config.env` (private, Operator workstation)
 
@@ -2643,6 +2818,9 @@ When a gate fails, the sequence halts at that step and no later step begins (Req
 | CU-A4 | Plan JSON needed for the inspection is not exportable from Spacelift | Rebuild it from the run's planned resource changes, or print it from a temporary `after_plan` hook on one Proposed_Run; do not merge before task 11.3 passes (DV-9) | R13.10, R13.13 |
 | CU-C2 pre-check | Origin certificate expired or not covering a name (task 12.3) | Halt before the CU-C2 merge; replace the origin certificate (customer ACM certificate plus CU-C2a, DV-11) and re-run the pre-check | R6.15, R16.11, R16.16 |
 | CU-A4 | Owner_Access_Check fails | Treat as Deny-scoping failure; halt; revert CU-A4 | R11.19 |
+| CU-A6 | Plan shows anything other than 4 to import, 1 to add, 0 to change, 0 to destroy, or any change to a role policy | Confirm no tracked run; fix the declaration, or apply the role change out of band first (D-4) | R13.4, R15.11 |
+| CU-A6 and any Change_Unit with `import` blocks, after apply | Rollback needed | Never a plain revert, which would plan the destruction of the imported resources; deliver a forward Change_Unit (for CU-A6, `status = "Disabled"` on `expire-legacy-state`, before 2026-12-29 to keep the current version) | R15.19, R16.16 |
+| Task 19.1 | Completion check still reports versions or delete markers | Not a failure while Lifecycle runs; re-run the check after the expected dates and keep task 19.1 open until it reports zero of both | R15.19 |
 | CU-C2 | `www` or apex returns 526 | Revert CU-C2; set the recorded mode in the dashboard; `www` 200 before any later merge | R6.16 |
 | CU-C3 | Purge-and-retrieve or `cf-ray` check fails | Revert CU-C3; Site still points at Legacy_Bucket, so visitors are unaffected | R5.14, R6.6, R16.14 |
 | CU-C3 | Origin returns 403 for a published key | Check allowlist drift (R5.10) and the Cloud Connector host; a 4xx is never cached, so a fix needs no purge | R6.9 |
@@ -2685,7 +2863,7 @@ for root, _, files in os.walk(sys.argv[1]):
 PY
 ```
 
-The helper prints every 2xx record from outside the allowlist, so signed requests also appear: the owner's CLI reads and uploads, the Spacelift role reads, and the Resource Explorer service role. The record's requester field separates them; only an anonymous (`-`) requester with a 2xx is evidence of an Edge bypass. The first review found 169 such signed records and no anonymous one (RL-LOGS-001).
+The helper prints every 2xx record from outside the allowlist, so signed requests also appear: the owner's CLI reads and uploads, the Spacelift role reads, and the Resource Explorer service role. The record's requester field separates them; only an anonymous (`-`) requester with a 2xx is evidence of an Edge bypass. The first review found 169 such signed records and no anonymous one (RL-LOGS-001). The first recurring review under task 19.2, on 2026-12-20, found 57, all signed and none anonymous (RL-LOGS-002); the next is due by 2027-01-19.
 
 ## Testing Strategy
 
@@ -2700,7 +2878,7 @@ Property-based testing does not fit this feature. The deliverables are declarati
 | `terraform validate` under 1.5.7 | Syntax and schema with the pinned providers. Both prototype configurations pass with `aws` 6.73.0 and `cloudflare` 4.52.10 | Every Proposed_Run | 13.2 |
 | Plan-time preconditions | Key count, key shape, duplicates, Canary_Object exclusion, allowlist IPv4 and `/8` bound, Allow and `NotResource` sets equal on the rendered JSON | Every AWS_Stack plan | 4.11, 5.1, 5.3, 5.11, 5.13, 14.4 |
 | Plan review | Zero-change gates; rendered policy has exactly the intended keys, equal Allow and `NotResource` sets, 15 prefixes equal to the committed file, no IPv6 | CU-A1, CU-A2, CU-C1; CU-A4 and every policy change | 5.8, 5.13, 13.4, 16.5, 16.7, 16.8 |
-| Scanner_Gate | checkov and trivy against `tf-files/` and against the CU-A4 plan JSON (rebuilt from Spacelift's planned changes, DV-9) | CU-A3, CU-A4, CU-A5 | 13.6-13.11, 13.13 |
+| Scanner_Gate | checkov and trivy against `tf-files/` and against the CU-A4 plan JSON (rebuilt from Spacelift's planned changes, DV-9) | CU-A3, CU-A4, CU-A5, CU-A6 | 13.6-13.11, 13.13 |
 | Workflow stub tests | `tf-gate` run script against a stubbed `gh` (12, 16, then 22 cases) | CU-G1, CU-G2, CU-G3 | 15.23-15.25 |
 | Amplify publish probe | 8 Site files 200 with git bytes; repository paths 404, on both domains | CU-R8 | 15.4 |
 | Read-backs | PAB, logging, policy, metadata, SSL mode | After each apply or upload | 3.3, 3.7, 4.7, 5.9, 6.6, 8.3 |
@@ -2751,8 +2929,9 @@ Observed results (checkov 3.4.5, trivy 0.76.2, gitleaks 8.30.1):
 | CU-A4 plan JSON (rebuilt, DV-9) | 1 passed (`CKV_AWS_93`), 1 failed: `CKV_AWS_70` on `aws_s3_bucket_policy.content`, permitted | No S3 check applies to a standalone policy resource; no evidence either way for the required-zero list | RL-SCAN-CUA4-001 |
 | CU-A4 static `tf-files/` (interim) | 91 passed, 2 failed (`CKV_AWS_54`, `CKV_AWS_56`) | `AWS-0087`, `AWS-0093` (interim); `AWS-0089`, `AWS-0132`, `AWS-0320` on Legacy_Bucket; `AWS-0132` on Content_Bucket SSE | RL-SCAN-CUA4-001 |
 | Final, `master` after CU-A5 | 82 passed, 0 failed | `AWS-0089`, `AWS-0132`, `AWS-0320` on Legacy_Bucket; `AWS-0132` on Content_Bucket SSE | RL-SCAN-001 |
+| CU-A6 static `tf-files/` (follow-up, task 19.1) | 88 passed, 0 failed (5 new resources; the new checks `CKV_AWS_53` to `CKV_AWS_56`, `CKV_AWS_93`, and `CKV_AWS_300` pass) | As the final row, plus `AWS-0089` and `AWS-0320` on `aws_s3_bucket.legacy_state` (permitted by D-5) and `AWS-0132` on the Legacy_State_Bucket SSE (permitted) | RL-CUA6-001 |
 
-`CKV_AWS_283` did not fire. In checkov 3.4.5 it is a data check on `aws_iam_policy_document`, which a plan JSON built from `planned_values` does not contain, so it was not evaluated on the plan JSON; it passed on every static policy document. Requirement 13 criterion 11 therefore adds nothing to the permitted set. `CKV_AWS_70` is not evaluated statically, because the policy is a data-source reference. The final checkov pass count (82) is lower than the prototype's 94 because the prototype counted 12 more passing checks in both states; no check is missing. The Scanner_Gate passed on the final configuration: the required-zero list is empty and every other finding is in the permitted set.
+`CKV_AWS_283` did not fire. In checkov 3.4.5 it is a data check on `aws_iam_policy_document`, which a plan JSON built from `planned_values` does not contain, so it was not evaluated on the plan JSON; it passed on every static policy document. Requirement 13 criterion 11 therefore adds nothing to the permitted set. `CKV_AWS_70` is not evaluated statically, because the policy is a data-source reference. The final checkov pass count (82) is lower than the prototype's 94 because the prototype counted 12 more passing checks in both states; no check is missing. The Scanner_Gate passed on the final configuration: the required-zero list is empty and every other finding is in the permitted set. CU-A6 keeps the required-zero list empty; its two new trivy check-and-resource pairs were outside the permitted set until D-5 admitted them under Requirement 13 criterion 9, so the gate still passes after CU-A6.
 
 ### Requirement traceability
 
@@ -2772,12 +2951,12 @@ Observed results (checkov 3.4.5, trivy 0.76.2, gitleaks 8.30.1):
 | 12 | Recorded statements; RL-GEO after ruleset changes |
 | 13 | validate; zero-change plans; Scanner_Gate |
 | 14 | Preconditions; key review |
-| 15 | RL-FREE; trust and permission review; zero-change migrations; branch protection tests; CloudTrail evidence |
+| 15 | RL-FREE; trust and permission review; zero-change migrations; branch protection tests; CloudTrail evidence; R15.19 completion check after CU-A6 |
 | 16 | Phase and Change_Unit map gates; RL-HALT |
 
 ## Open items requiring a requirements amendment
 
-Each item names the research result or design constraint, the criterion it conflicts with, and the proposed amendment. None blocks Phase 0. DOC-1 folded A-1 to A-10 and A-12 to A-14 into requirements.md. DOC-2 folded A-15 to A-22, which come from the Phase 1 and Phase 2 decisions DV-1 to DV-13, and closed A-11 without folding it because decision D-3 held. Criteria that DOC-2 added are appended at the end of their requirement, so existing criterion numbers are unchanged.
+Each item names the research result or design constraint, the criterion it conflicts with, and the proposed amendment. None blocks Phase 0. DOC-1 folded A-1 to A-10 and A-12 to A-14 into requirements.md. DOC-2 folded A-15 to A-22, which come from the Phase 1 and Phase 2 decisions DV-1 to DV-13, and closed A-11 without folding it because decision D-3 held. Criteria that DOC-2 added are appended at the end of their requirement, so existing criterion numbers are unchanged. DOC-3 folded A-23 to A-25, from decisions D-4, D-5, and DV-17, by amending existing criteria; it added no criterion.
 
 | ID | Conflict | Criterion | Proposed amendment | Status |
 | --- | --- | --- | --- | --- |
@@ -2803,6 +2982,9 @@ Each item names the research result or design constraint, the criterion it confl
 | A-20 | The owner has no Facebook account, so the Facebook Sharing Debugger cannot be used (DV-13) | R7.9, R8.2 | Where the owner has no Facebook account, fetch the page and its `og:image` with Facebook's crawler user agent, following redirects, and accept that the cached preview is not refreshed | Folded into requirements.md by DOC-2 |
 | A-21 | Spacelift has no plan-JSON export, and the CU-A4 plan JSON was rebuilt from the run's planned changes (DV-9) | R13.13 ("plan JSON of the … Proposed_Run") | Accept a plan JSON rebuilt from the Spacelift run's planned resource changes that carries the exact planned policy document | Folded into requirements.md by DOC-2 |
 | A-22 | The origin certificate is a DNS-validated customer ACM certificate whose renewal depends on a Cloudflare DNS record (DV-11) | none (new constraint) | New R6.17: declare the validation CNAME DNS only in Terraform_Cloudflare and keep it while the certificate is in use | Folded into requirements.md by DOC-2 |
+| A-23 | CU-A6 brings Legacy_State_Bucket under Terraform_AWS, so both integration roles need its bucket ARN (D-4) | R15.8, R15.9 (three bucket ARNs); Apply_Role glossary entry | Add Legacy_State_Bucket to both bucket lists and to the glossary entry; bucket ARN only, no delete action, no object action | Folded into requirements.md by DOC-3 |
+| A-24 | trivy reports `AWS-0089` and `AWS-0320` on `aws_s3_bucket.legacy_state`, outside the R13.7 scopes (D-5) | R13.7 | Extend the `AWS-0089` and `AWS-0320` scopes to `aws_s3_bucket.legacy_state` | Folded into requirements.md by DOC-3 |
+| A-25 | R15.19 is implemented by S3 Lifecycle, and `NoncurrentVersionExpiration` has no date option, so noncurrent versions that Operator Records do not hold expire before the 30-day trigger (DV-17) | R15.19 | Allow a Lifecycle implementation that holds the current version to the end of the retention, allow earlier expiry of unrecorded noncurrent versions only as a recorded owner-accepted deviation, define completion as zero versions and zero delete markers, and keep the bucket | Folded into requirements.md by DOC-3 |
 
 Not a conflict, recorded for completeness: Cloud Connector arrived in provider 4.41.0 and the latest v4 is 4.52.10, both consistent with the R6.2 constraint `>= 4.52, < 5.0`; the S3 restriction that keeps `ExpiredObjectDeleteMarker` out of an Expiration element that has `Days` is handled with two rules and still meets R3.10.
 
@@ -2811,7 +2993,7 @@ Not a conflict, recorded for completeness: Cloud Connector arrived in provider 4
 ### Rules
 
 - This file is in a public repository. A Run Log entry never contains credentials, API tokens, Spacelift External IDs or integration IDs, presigned URLs, the Operator's source IP address, object version IDs, or raw test output. Those stay in Operator Records; the Run Log holds a summary and, where useful, the SHA-256 of the private record.
-- The same applies to the other identifiers DOC-1 and DOC-2 keep out of this file: the AWS account ID and canonical user ID (O-13), Spacelift's AWS principal account, the Cloudflare zone ID and ruleset ID (`<ZONE_ID>`, `<RULESET_ID>`), ACM certificate ARNs and validation record values, Amplify app IDs and the CloudFront origin hostname, the owner's IAM user name (`<ADMIN_IAM_USER>`), AWS CLI and spacectl profile names, the owner's email address and signing-key fingerprint, the real key of the unpublished resume variant (`unpublished-variant-a.pdf`), every IP address other than Cloudflare's published ranges, cf-ray values, and S3 request IDs. Spacelift run IDs, GitHub pull request, workflow run, and check run numbers, and commit SHAs grant no access and may appear.
+- The same applies to the other identifiers DOC-1 to DOC-3 keep out of this file: the AWS account ID and canonical user ID (O-13), Spacelift's AWS principal account, the Cloudflare zone ID and ruleset ID (`<ZONE_ID>`, `<RULESET_ID>`), ACM certificate ARNs and validation record values, Amplify app IDs and the CloudFront origin hostname, the owner's IAM user name (`<ADMIN_IAM_USER>`), AWS CLI and spacectl profile names, the owner's email address and signing-key fingerprint, the real key of the unpublished resume variant (`unpublished-variant-a.pdf`), every IP address other than Cloudflare's published ranges, cf-ray values, and S3 request IDs. Spacelift run IDs, GitHub pull request, workflow run, and check run numbers, and commit SHAs grant no access and may appear.
 - Timestamps are UTC, ISO 8601.
 - Each entry is added through a documentation Change_Unit (open item A-9).
 - Entry IDs: `<TYPE>-<NNN>`. Entry types without a template (Change_Unit records such as RL-CUA3, and Operator procedures such as RL-HOOKS) use the same `Field: value` form. A draft whose facts were later corrected is published with the corrected facts and says so.
@@ -3832,4 +4014,114 @@ Remote: 8 merged Change_Unit branches deleted (5 in AmplifyAppResume, 3 in Terra
   one unmerged branch outside this spec deleted after a bundle backup was kept in Operator Records
 Local: merged branches, fully contained pre-rebase backups, and their worktrees removed; a damaged worktree pruned; two
   backups that hold a superseded CU-A4 commit kept
+```
+
+Close-out (task 19.1 and follow-ups, DOC-3):
+
+**RL-DOC2-001: DOC-2 authored, merged, and audited (tasks 17.3 and 17.4)**
+
+```text
+ID: RL-DOC2-001
+Authored at (UTC): 2026-12-16T07:10Z; one signed commit 120999ac on 20d2269b, spec files only (3 files, +1491 -271)
+Scans before the push: redaction scan clean; gitleaks flagged one file hash as a generic key (false positive), the line
+  was rephrased, then no leaks
+PR: #24, merged 2026-12-16T07:31:57Z by the owner (merge 298edfa4, verified), before the pre-merge check ran
+Post-merge audit (2026-12-16T07:45:24Z, read-only): head 120999ac verified; only the three spec files changed; branch
+  protection on master unchanged; tf-gate success x2 ("No file under tf-files/"); CodeQL, Greptile Review (0 comments),
+  and Greptile Security (safe) success; no AWS_Stack run for the merge commit; Amplify job 74 SUCCEED; www 200 with
+  7 field references; the spec files are not served (404)
+Redaction audit of the merged files: no excluded identifier; the only 12-digit numbers are the two GitHub check-run IDs
+  already in tf-gate.yml and a run of digits inside a SHA-256 digest; gitleaks: no leaks
+Leak: none; no follow-up pull request needed
+```
+
+**RL-CUA6-001: CU-A6 Legacy_State_Bucket retention (task 19.1)**
+
+```text
+ID: RL-CUA6-001
+Recorded at (UTC): 2026-12-20T21:20Z (authoring) to 22:00Z (post-apply read-back)
+Before: versioning Enabled, PAB 4 x true, SSE AES256, no lifecycle configuration, no bucket policy; one key,
+  crgomez/terraform.tfstate, with 5 versions and 0 delete markers: the current version (2022-07-04, equal to the
+  Operator Records snapshot) and 4 noncurrent versions from 2022 that Operator Records do not hold
+Commit: 17b463af (signed) on 298edfa4; tf-files/s3_state_retention.tf (+137), tf-files/spacelift-iam.json (+1 -1)
+Local checks (Terraform 1.5.7, aws 6.73.0): fmt, init -backend=false, validate pass; lock file unchanged; date
+  "2026-12-29" fails validate (research finding 17); local plan without a backend: 4 to import, 1 to add, 0 / 0, with
+  no diff on the imports; the rendered role policies equal the documents applied out of band
+Scans: checkov 88 passed, 0 failed; trivy required-zero list empty; new AWS-0089 and AWS-0320 on
+  aws_s3_bucket.legacy_state (admitted by D-5); AWS-0132 on its SSE (permitted); gitleaks: no leaks
+Owner decision 2026-12-20 ("option 1"): D-4, D-5, DV-17; R13.4 treated as not binding
+Role update (R15.11, owner credentials, out of band): both inline policies at 21:38:53Z and 21:38:54Z; read back equal
+  to the rendered documents; trust policies unchanged
+PR #25 opened 21:39:16Z as a draft; marked ready by the owner at 21:40:21Z
+Proposed_Run: 01MAAPA1K5MZTHW3YZEZKRCHZV, 4 to import, 1 to add, 0 / 0, no IAM change; checks success
+  (spacelift/crgomez-aws, tf-gate x2, CodeQL, Greptile Review 0 comments, Greptile Security safe)
+Merged at (UTC): 2026-12-20T21:47:16Z by the owner (merge e0e59748, verified)
+Tracked run: 01MAAPRSH4T786WM29YX84ZP6Y confirmed 21:49:44Z by the owner, "4 imported, 1 added, 0 changed,
+  0 destroyed"; dependent Cloudflare run 01MAAPRSJ486PXVB3FCV4ZV5AA: no changes
+DV-17: applies (confirmed before 2026-12-28T19:45Z)
+Read-back (21:56:27Z): lifecycle equals the plan (3 rules); head-object reports expiry 2026-12-29 by rule
+  expire-legacy-state; PAB, versioning, and SSE unchanged; still 5 versions and 0 delete markers
+Completion check (21:57:59Z): not done (5 versions, 0 delete markers); task 19.1 stays open
+```
+
+**RL-CLOUDTRAIL-003**
+
+```text
+ID: RL-CLOUDTRAIL-003
+Spacelift run ID: 01MAAPRSH4T786WM29YX84ZP6Y (CU-A6 tracked run)
+Window (UTC): 2026-12-20T21:44:56Z .. 21:56:21Z
+S3 bucket-configuration writes by Apply_Role session: 1 (PutBucketLifecycle on crgomez.com-state, succeeded); the
+  one expected write is covered
+S3 bucket-configuration writes by <ADMIN_IAM_USER>: 0 (us-west-2 and us-east-1)
+Private output SHA-256: 10bb4cd81a3021d13f25556e89c3d1f921806df1cf0d65d8ce36aead74c34cd8
+Other: no other S3 write by any identity and no IAM write in the window; the out-of-band role update (R15.11, D-4) by
+  <ADMIN_IAM_USER> at 21:38:53Z and 21:38:54Z, before the window, is recorded separately in the same capture
+Verdict: pass; Event History copy expires 2027-03-20
+```
+
+**RL-LOGS-002: first recurring Log_Bucket review (task 19.2)**
+
+```text
+ID: RL-LOGS-002
+Run at (UTC): 2026-12-20T22:06Z; previous review RL-LOGS-001 (2026-12-16)
+Period: records from 2026-12-16T00:00Z to 2026-12-20T19:15Z; 92 new log objects; 136 records, 0 unparsed
+Write operations by any requester: 0
+Anomaly scan: anonymous 2xx or 304 from a non-Cloudflare address: 0; anonymous 2xx on an unpublished key: 0 (canary,
+  robots.txt, favicon.ico, and bucket listing: 403 only); signed write by an unexpected principal: 0
+R10.6 helper output: 57 records with a 2xx from outside the allowlist, all IAM-signed (owner CLI checks, the Spacelift
+  plan role during the CU-A5 tracked run, the Resource Explorer service role); none anonymous, so none shows an Edge
+  bypass. Three anonymous bucket-level probes from internet addresses were denied
+Published keys: origin fetches low and steady; origin logs count only Edge cache misses and revalidations, so they give
+  a lower bound on downloads
+Verdict: pass. Next review due: 2027-01-19
+```
+
+**RL-AMPLIFY-001: Amplify PR previews off at close-out (DV-14)**
+
+```text
+ID: RL-AMPLIFY-001
+Recorded at (UTC): 2026-12-20T22:10Z; owner approval 2026-12-20
+Before (read-only, 22:08:10Z): branch master, stage PRODUCTION, PR previews on, PR environment prod
+Change: one update-branch call that turns off only the PR preview setting; read-back must show every other branch field
+  unchanged (update time ignored) and www 200 with 7 field references
+Status: done. The owner ran the prepared script with a send-once marker; call sent 2026-12-20T22:34:14Z
+After (22:34:19Z): PR previews off; read-back pass, the only changed field is the PR preview setting; www 200 with 7
+  field references
+Rollback: the same call with PR previews on
+```
+
+**RL-BRANCH-CLEANUP-003: branch and worktree cleanup at close-out**
+
+```text
+ID: RL-BRANCH-CLEANUP-003
+Run at (UTC): 2026-12-20T22:10Z, owner-approved
+Remote: doc-2-amendments (PR #24) and cu-a6-state-retention (PR #25) pass the RL-BRANCH-CLEANUP-002 guards (behind
+  master, merged PR with that head, no open PR, not default, not protected); heads recorded. Delete done by the
+  owner; verified 2026-12-20T22:42Z: both refs return HTTP 404, no open PR; the stale remote-tracking refs were
+  deleted locally
+Local: both worktrees removed without force and both branches deleted (heads are ancestors of master); the two
+  pre-rebase backups that held the superseded CU-A4 commit were written to a verified git bundle in Operator Records,
+  then deleted
+Kept: the unredacted DOC-1 branch, the local backup of the deleted outside-spec branch, and the NAT worktree; the main
+  checkout's branch and files untouched
 ```
