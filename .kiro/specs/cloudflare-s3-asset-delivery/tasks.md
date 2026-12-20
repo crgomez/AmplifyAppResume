@@ -975,7 +975,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
   - Wave 80
   - _Requirements: 16.9_
 
-- [ ] 17. Closing evidence
+- [x] 17. Closing evidence
   - [x] 17.1 [agent] Evaluate the Scanner_Gate on the final configuration
     - Run `checkov` and `trivy` on `tf-files/` at `master` after CU-A5; required-zero list empty; every other finding in the permitted set as decided in 4.4; any new finding is remediated or recorded with a reason; finalize RL-SCAN with tool versions
     - Wave 81 · Depends on: 16, 4.4
@@ -988,36 +988,42 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 15.29_
     - _Design: CloudTrail evidence; risk R-5_
 
-  - [-] 17.3 [agent+approval] Author and open the DOC-2 pull request
+  - [x] 17.3 [agent+approval] Author and open the DOC-2 pull request
     - Add the Phase 1 and Phase 2 Run Log summaries to `design.md` Appendix A › Entries from the drafts in `records/runlog/`, following the Appendix A rules; if 7.13 applied the D-3 contingency, also fold A-11 into `requirements.md`; run `validate_spec_format` on every changed spec file
     - Stop and request confirmation: push the DOC-2 branch to the public repository `crgomez/AmplifyAppResume` and open a pull request against `master`; show the diff first and confirm it holds no identifier the Appendix A rules exclude
     - 7.13 did not apply the D-3 contingency, so A-11 is not folded; DOC-2 also folds the Phase 1 and Phase 2 decisions DV-1 to DV-16 (design open items A-15 to A-22)
+    - Done: PR #24 from the signed commit 120999ac, spec files only (RL-DOC2-001)
     - Rollback: close the pull request and delete the remote branch
     - Wave 82 · Depends on: 17.1, 17.2
     - _Requirements: 6.6, 10.8, 13.9, 15.9, 15.13, 15.25, 15.29_
     - _Design: Appendix A: Run Log; open items A-9, A-11_
 
-  - [ ] 17.4 [operator] Merge DOC-2
+  - [x] 17.4 [operator] Merge DOC-2
     - Rollback: revert the merge commit
+    - Done: PR #24 merged 2026-12-16T07:31:57Z by the owner (merge 298edfa4); the post-merge audit found no excluded identifier (RL-DOC2-001)
     - Wave 83 · Depends on: 17.3
     - _Requirements: 16.1_
     - _Design: Open items › A-9_
 
-- [ ] 18. [agent] Final checkpoint - Ensure all tests pass
+- [x] 18. [agent] Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
+  - Done: read-only checkpoint 2026-12-16T07:49Z to 07:55Z re-ran the task 16 checks on `master` 298edfa4; all pass
   - Wave 84
   - _Requirements: 16.9_
 
 - [ ] 19. Scheduled and conditional follow-ups (time-triggered; do not dispatch before the trigger)
-  - [ ] 19.1 [agent+approval] Delete the legacy Terraform state object (trigger: 30 days after the date in `records/state-migration-verified.txt`)
+  - [-] 19.1 [agent+approval] Delete the legacy Terraform state object (trigger: 30 days after the date in `records/state-migration-verified.txt`)
     - Stop and request confirmation: delete `crgomez/terraform.tfstate` and every noncurrent version of it in bucket `crgomez.com-state`; the bucket itself stays; account: display the live `sts get-caller-identity` account alongside `EXPECTED_ACCOUNT_ID` from `config.env`, and refuse to proceed if they differ
     - Rollback: none in S3; `records/aws.tfstate` remains as the snapshot
-    - Wave 85 · Depends on: 18, 7.11
+    - As run (owner decisions 2026-12-16 and 2026-12-20, design D-4, D-5, DV-17): implemented by the S3 Lifecycle configuration in CU-A6 (tasks 19.4 to 19.9) instead of a manual delete. CU-A6 was applied on 2026-12-20, before the trigger, so the four older noncurrent versions expire early (DV-17); the current version is kept until 2026-12-29
+    - In progress. Completion check: `bash ~/crgomez-ops/phase2/131-state-retention-check.sh` (read-only `list-object-versions --prefix crgomez/terraform.tfstate`; prints DONE and exits 0 only at 0 versions and 0 delete markers). Re-run after about 2026-12-22 (the four older noncurrent versions gone), after 2026-12-29 (delete marker on the current version), and until DONE. Expected completion 2026-12-31 to 2027-01-02; S3 Lifecycle is asynchronous and may take longer. Task 19.1 closes when the check reports DONE
+    - Wave 91 · Depends on: 19.9
     - _Requirements: 15.19_
-    - _Design: Phase 1 step 4 (AWS-side equivalents)_
+    - _Design: Phase 1 step 4 (AWS-side equivalents); CU-A6; DV-17_
 
   - [ ] 19.2 [operator] Review the Log_Bucket records (recurring, at least every 30 days)
     - Run the design log review helper (sources `lib.sh` and `records/paths.txt`) with owner credentials; inspect the output; for any non-Cloudflare source with a 2xx, record key, address, status, and timestamp in Operator Records and treat it as an Edge bypass
+    - First review: 2026-12-20, pass, no Edge bypass (RL-LOGS-002). Next review due by 2027-01-19
     - Wave 85 · Depends on: 18
     - _Requirements: 10.5, 10.6_
     - _Design: Error Handling (log review helper)_
@@ -1029,6 +1035,50 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     - _Requirements: 16.14, 16.15_
     - _Design: Error Handling; Appendix A › RL-HALT_
 
+  - [x] 19.4 [agent] Author CU-A6 (Legacy_State_Bucket retention by S3 Lifecycle)
+    - Trigger: owner decision 2026-12-16 to run 19.1 as a Change_Unit instead of a manual delete
+    - Read the live Legacy_State_Bucket configuration and version listing (read-only); worktree `cu-a6-state-retention`; `tf-files/s3_state_retention.tf` with `import` blocks for the bucket, PAB, versioning, and SSE and the new lifecycle configuration; `crgomez.com-state` appended to `managed_buckets` in `tf-files/spacelift-iam.json`; signed commit
+    - `terraform fmt`, `init -backend=false`, `validate` under 1.5.7; a local plan without a backend proves the imports are zero-change; checkov, trivy, gitleaks; render the proposed role policies from `spacelift-iam.json` and write the owner scripts for the role update and the push
+    - Wave 85 · Depends on: 18, 7.11
+    - _Requirements: 13.6, 13.7, 13.9, 15.19_
+    - _Design: CU-A6; research finding 17_
+
+  - [x] 19.5 [operator] Decide the CU-A6 role scope, scanner exclusions, and timing
+    - Done 2026-12-20 ("option 1"): D-4 (role scope), D-5 (`AWS-0089`, `AWS-0320` on `aws_s3_bucket.legacy_state`), DV-17 (early expiry of the four older noncurrent versions if applied before 2026-12-28T19:45Z), and R13.4 treated as not binding
+    - Wave 86 · Depends on: 19.4
+    - _Requirements: 13.9, 15.8, 15.9, 15.19_
+    - _Design: Close-out decisions and deviations (DOC-3)_
+
+  - [x] 19.6 [operator] Apply the role policy update out of band
+    - Owner credentials, outside AWS_Stack: put the rendered Plan_Role and Apply_Role inline policies (hash-pinned), read back both, trust policies unchanged. Done 2026-12-20T21:38Z
+    - Rollback: put the pre-change documents kept in Operator Records
+    - Wave 87 · Depends on: 19.5
+    - _Requirements: 15.8, 15.9, 15.11_
+    - _Design: D-4; `tf-files/spacelift-iam.json`_
+
+  - [x] 19.7 [agent+approval] Open the CU-A6 pull request
+    - Stop and request confirmation: push branch `cu-a6-state-retention` and open a pull request against `master`; this starts an AWS_Stack Proposed_Run with Plan_Role; expected plan 4 to import, 1 to add, 0 to change, 0 to destroy, no IAM change
+    - Done: PR #25, Proposed_Run as expected, checks success
+    - Rollback: close the pull request and delete the remote branch
+    - Wave 88 · Depends on: 19.6
+    - _Requirements: 13.4, 15.11, 15.19_
+    - _Design: CU-A6_
+
+  - [x] 19.8 [operator] Merge and confirm CU-A6
+    - The tracked run must plan 4 to import, 1 to add, 0 to change, 0 to destroy; confirm within 7 days. Confirming before 2026-12-28T19:45Z triggers DV-17
+    - Done: merged 2026-12-20T21:47:16Z (merge e0e59748); tracked run confirmed 21:49:44Z, "4 imported, 1 added, 0 changed, 0 destroyed"
+    - Rollback: never a plain revert; a forward Change_Unit with `status = "Disabled"` on `expire-legacy-state`, before 2026-12-29 to keep the current version
+    - Wave 89 · Depends on: 19.7
+    - _Requirements: 15.19, 16.16_
+    - _Design: CU-A6; Error Handling_
+
+  - [x] 19.9 [agent] Verify CU-A6 and capture the CloudTrail evidence
+    - Read back the lifecycle configuration, the `head-object` expiry header, PAB, versioning, and SSE; run the completion check once (expected not done); capture CloudTrail for the apply window and the out-of-band role update
+    - Done 2026-12-20: read-back pass; completion check not done (5 versions, 0 delete markers); RL-CUA6-001, RL-CLOUDTRAIL-003
+    - Wave 90 · Depends on: 19.8
+    - _Requirements: 15.19, 15.29_
+    - _Design: CU-A6; CloudTrail evidence_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped. Only 11.7 is optional; every Negative_Access_Test run, Owner_Access_Check, zero-change gate, read-back, and HTML-fallback check is mandatory.
@@ -1039,6 +1089,7 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
 - Conditional tasks 3.9 and 19.3 sit in waves so the graph covers every task, but they run only when triggered. On the normal path, 3.9 is closed as not required.
 - A merge to `master` that touches `tf-files/` also queues a Cloudflare_Stack tracked run through the stack dependency. The Operator lets it finish with no changes, and discards it if it shows an unexpected delta.
 - DOC-2 added tasks 7.29 to 7.33, 9.5, 9.6, and 12.6 to 12.8 for work done under Requirement 16 criterion 16 and the DV decisions in the design. Their IDs are appended to their groups, so 9.5 and 9.6 ran before 9.1, 12.6 to 12.8 ran between 12.3 and 12.4, and 7.29 ran before 7.18; the waves and the graph show the order. DOC-2 renumbered the waves from 44 on to fit them. No task ID changed.
+- DOC-3 added tasks 19.4 to 19.9 for CU-A6, which implements 19.1 (design D-4, D-5, DV-17). Their IDs are appended to group 19, so they ran before 19.1 completes; 19.1 now depends on 19.9, and waves 86 to 91 were added after wave 85. No task ID changed.
 
 ## Task Dependency Graph
 
@@ -1130,7 +1181,13 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     { "id": 82, "tasks": ["17.3"] },
     { "id": 83, "tasks": ["17.4"] },
     { "id": 84, "tasks": ["18"] },
-    { "id": 85, "tasks": ["19.1", "19.2", "19.3"] }
+    { "id": 85, "tasks": ["19.2", "19.3", "19.4"] },
+    { "id": 86, "tasks": ["19.5"] },
+    { "id": 87, "tasks": ["19.6"] },
+    { "id": 88, "tasks": ["19.7"] },
+    { "id": 89, "tasks": ["19.8"] },
+    { "id": 90, "tasks": ["19.9"] },
+    { "id": 91, "tasks": ["19.1"] }
   ]
 }
 ```
