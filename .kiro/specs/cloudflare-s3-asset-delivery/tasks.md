@@ -4,7 +4,7 @@
 
 This plan implements `design.md` in the gated order that Requirement 16 fixes. Authoring work (Terraform, workflow files, Operator scripts) is front-loaded into the early waves and runs in parallel with Phase 0. Every merge, apply, CLI mutation, and gating verification sits in its own wave, in the order of Requirement 16 criteria 4, 6, and 9 and the design's [Phase and Change_Unit map](design.md#phase-and-change_unit-map). A production step always depends on the verification task of the step before it, never only on its own authoring task.
 
-Waves are barriers: a task in wave N starts only after every task in waves 0 to N-1 has completed. Each task states its wave and its direct dependencies. The graph at the end is authoritative for scheduling.
+Waves are barriers: a task in wave N starts only after every task in waves 0 to N-1 has completed. Each task states its wave and its direct dependencies. The graph at the end is authoritative for scheduling. Recurring task 19.2 and standing task 19.3 never complete, so they never block a wave: a task waits only on its own `Depends on:` list and on the finite tasks of earlier waves, and 19.2 and 19.3 wait only on their own `Depends on:` lists. They sit in the final wave so that no task is ordered after them.
 
 ### Conventions
 
@@ -1024,14 +1024,14 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
   - [ ] 19.2 [operator] Review the Log_Bucket records (recurring, at least every 30 days)
     - Run the design log review helper (sources `lib.sh` and `records/paths.txt`) with owner credentials; inspect the output; for any non-Cloudflare source with a 2xx, record key, address, status, and timestamp in Operator Records and treat it as an Edge bypass
     - First review: 2026-12-20, pass, no Edge bypass (RL-LOGS-002). Next review due by 2027-01-19
-    - Wave 85 · Depends on: 18
+    - Wave 91 · Depends on: 18 (recurring; blocks no wave)
     - _Requirements: 10.5, 10.6_
     - _Design: Error Handling (log review helper)_
 
   - [ ] 19.3 [operator] Review a halted sequence (conditional, standing)
     - Applies only while the sequence is halted under Requirement 16 criterion 14, from any wave; it is dispatched out of wave order when a halt begins
     - Record the halted step and start date in RL-HALT; review at least every 14 days and record resume, roll back further, or stay halted, plus any open Spacelift runs
-    - Wave 85 · Depends on: a halt (no task)
+    - Wave 91 · Depends on: a halt (no task) (standing; blocks no wave)
     - _Requirements: 16.14, 16.15_
     - _Design: Error Handling; Appendix A › RL-HALT_
 
@@ -1086,10 +1086,10 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
 - Each task references specific requirement criteria and the design section it implements.
 - Task 1.6 must complete, with the owner's confirmation recorded, before any task runs a script that sources `lib.sh`; `lib.sh` enforces this by refusing to run without a matching `records/config-confirmed.txt`.
 - No version-specific delete and no noncurrent-expiry lifecycle rule touches Legacy_Bucket for at least 90 days after task 3.12 (Requirement 2 criterion 6).
-- Conditional tasks 3.9 and 19.3 sit in waves so the graph covers every task, but they run only when triggered. On the normal path, 3.9 is closed as not required.
+- Conditional tasks 3.9 and 19.3 sit in waves so the graph covers every task, but they run only when triggered. On the normal path, 3.9 is closed as not required. Recurring task 19.2 and standing task 19.3 sit in the final wave and block no wave (see Overview).
 - A merge to `master` that touches `tf-files/` also queues a Cloudflare_Stack tracked run through the stack dependency. The Operator lets it finish with no changes, and discards it if it shows an unexpected delta.
 - DOC-2 added tasks 7.29 to 7.33, 9.5, 9.6, and 12.6 to 12.8 for work done under Requirement 16 criterion 16 and the DV decisions in the design. Their IDs are appended to their groups, so 9.5 and 9.6 ran before 9.1, 12.6 to 12.8 ran between 12.3 and 12.4, and 7.29 ran before 7.18; the waves and the graph show the order. DOC-2 renumbered the waves from 44 on to fit them. No task ID changed.
-- DOC-3 added tasks 19.4 to 19.9 for CU-A6, which implements 19.1 (design D-4, D-5, DV-17). Their IDs are appended to group 19, so they ran before 19.1 completes; 19.1 now depends on 19.9, and waves 86 to 91 were added after wave 85. No task ID changed.
+- DOC-3 added tasks 19.4 to 19.9 for CU-A6, which implements 19.1 (design D-4, D-5, DV-17). Their IDs are appended to group 19, so they ran before 19.1 completes; 19.1 now depends on 19.9, and waves 86 to 91 were added after wave 85. 19.2 and 19.3 moved from wave 85 to wave 91 with 19.1, so no finite task is ordered after them. No task ID changed.
 
 ## Task Dependency Graph
 
@@ -1181,13 +1181,13 @@ Waves are barriers: a task in wave N starts only after every task in waves 0 to 
     { "id": 82, "tasks": ["17.3"] },
     { "id": 83, "tasks": ["17.4"] },
     { "id": 84, "tasks": ["18"] },
-    { "id": 85, "tasks": ["19.2", "19.3", "19.4"] },
+    { "id": 85, "tasks": ["19.4"] },
     { "id": 86, "tasks": ["19.5"] },
     { "id": 87, "tasks": ["19.6"] },
     { "id": 88, "tasks": ["19.7"] },
     { "id": 89, "tasks": ["19.8"] },
     { "id": 90, "tasks": ["19.9"] },
-    { "id": 91, "tasks": ["19.1"] }
+    { "id": 91, "tasks": ["19.1", "19.2", "19.3"] }
   ]
 }
 ```
