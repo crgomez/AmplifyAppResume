@@ -100,7 +100,7 @@ DOC-2 records the owner decisions and deviations made while Phases 1 and 2 ran. 
 | DV-11 | CU-C2a and a customer ACM certificate for the Amplify origin. Task 12.3 found the origin serving an expired Amplify-managed certificate, so Full (strict) would have returned 526. A DNS-validated ACM certificate in `us-east-1` was requested, CU-C2a added its validation CNAME (DNS only), and the Amplify domain was switched to it | Owner "option 1", 2026-12-06 | R6.17 added (A-22); risk R-1; [CU-C2a](#cu-c2a-acm-validation-record-for-the-origin-certificate); [SSL pre-checks](#ssl-pre-checks-and-526-rollback-requirement-6-criteria-14-16); tasks 12.6 to 12.8 |
 | DV-12 | Spacelift Free-tier limits found during Phase 2: Spacelift tasks are unavailable, so the CU-C3 rule inventory (task 13.1) came from the owner's dashboard check instead of a task; listing ignored runs is unavailable ("Your billing tier does not support listing ignored runs"), so a Site-only merge is checked through the stack's tracked commit and the absence of runs and check runs; plan JSON as in DV-9 | Recorded 2026-12-10 | [Spacelift Free-plan verdicts](#spacelift-free-plan-verdicts); CU-C3 inventory; tasks 13.1, 14.2 |
 | DV-13 | Facebook Sharing Debugger substitute. The owner has no Facebook account, so for Requirement 7 criterion 9 and Requirement 8 criterion 2 the page and its `og:image` were fetched with Facebook's crawler user agent `facebookexternalhit/1.1`, following redirects. This shows what Facebook's crawler receives; it does not refresh Facebook's cached preview | Owner, 2026-12-16 | R7.9 and R8.2 amended (A-20); [Site repoint](#site-repoint-requirement-7), [Final lockdown checks](#final-lockdown-checks-requirement-8); tasks 14.6, 15.1 |
-| DV-14 | Amplify PR previews stay on during development and are turned off at project close-out. They do not run while the repository is public and the app has an IAM service role ([PR previews](https://docs.aws.amazon.com/amplify/hosting/userguide/pr-previews.html)), so a local copy of the eight Site files served with `python3 -m http.server` is the working UI check | Owner, 2026-12-02; turn-off approved 2026-12-20 | Close-out item. Turn-off on `master` pending: one `update-branch` call that changes only the PR preview setting, prepared as an owner script (RL-AMPLIFY-001) |
+| DV-14 | Amplify PR previews stay on during development and are turned off at project close-out. They do not run while the repository is public and the app has an IAM service role ([PR previews](https://docs.aws.amazon.com/amplify/hosting/userguide/pr-previews.html)), so a local copy of the eight Site files served with `python3 -m http.server` is the working UI check | Owner, 2026-12-02; turn-off approved 2026-12-20 | Close-out item. Turn-off on `master` done 2026-12-20T22:34Z by the owner: one `update-branch` call that changed only the PR preview setting (RL-AMPLIFY-001) |
 | DV-15 | Amplify findings. Builds arrive through the Amplify GitHub App, not through repository webhooks: the one live webhook for the current app answers 400 and builds still run. Three webhooks for deleted Amplify apps were removed on 2026-12-02 and builds continued (job 69). `amplify/team-provider-info.json` still names a deleted app and the backend phase still runs `amplifyPush --simple`; both are out of scope. The earlier inference that builds used a legacy OAuth connection is superseded | Owner-approved removal, 2026-12-02 | Risk R-8; Run Log RL-HOOKS-001 |
 | DV-16 | Optional follow-ups, not part of this spec and not applied: (1) strip `x-amz-version-id`, `x-amz-server-side-encryption`, and `x-amz-bucket-region` on `field.crgomez.com` by extending `cloudflare_ruleset.response_headers`; (2) if the domain sends no mail, publish SPF `v=spf1 -all` on the apex and DMARC `v=DMARC1; p=reject;` at `_dmarc`; (3) the residual `tf-gate` trust risk (R-13); (4) re-evaluate the Free-tier assumptions if the Spacelift plan changes; (5) the reverted `sensitive()` wrap on the trust policies (see CU-A2) | Owner, 2026-12-16 | None until adopted |
 
@@ -116,7 +116,7 @@ DOC-3 records the decisions made for task 19.1 and the project close-out. On 202
 
 With the same decision the owner treated Requirement 13 criterion 4 as not binding for CU-A6, because this feature did not create `crgomez.com-state` through the AWS CLI, so the four zero-change imports and the one new lifecycle resource ship as a single Change_Unit rather than being split.
 
-Close-out status (2026-12-20): Amplify PR previews on `master` are still on; the turn-off (DV-14) is pending an owner run (RL-AMPLIFY-001). Merged branches and their worktrees were cleaned up locally; the two merged remote branches are pending an owner delete (RL-BRANCH-CLEANUP-003). Task 19.1 stays open until the completion check reports zero versions and zero delete markers.
+Close-out status (2026-12-20): Amplify PR previews on `master` are off; the owner ran the turn-off (DV-14) at 22:34Z (RL-AMPLIFY-001). Merged branches and their worktrees were cleaned up locally; the owner deleted the two merged remote branches, verified gone at 22:42Z (RL-BRANCH-CLEANUP-003). Task 19.1 stays open until the completion check reports zero versions and zero delete markers.
 
 ## Architecture
 
@@ -4104,8 +4104,9 @@ Recorded at (UTC): 2026-12-20T22:10Z; owner approval 2026-12-20
 Before (read-only, 22:08:10Z): branch master, stage PRODUCTION, PR previews on, PR environment prod
 Change: one update-branch call that turns off only the PR preview setting; read-back must show every other branch field
   unchanged (update time ignored) and www 200 with 7 field references
-Status: pending. The agent's tool policy blocked the update call and nothing was sent; it is prepared as an owner script
-  with a send-once marker
+Status: done. The owner ran the prepared script with a send-once marker; call sent 2026-12-20T22:34:14Z
+After (22:34:19Z): PR previews off; read-back pass, the only changed field is the PR preview setting; www 200 with 7
+  field references
 Rollback: the same call with PR previews on
 ```
 
@@ -4115,8 +4116,9 @@ Rollback: the same call with PR previews on
 ID: RL-BRANCH-CLEANUP-003
 Run at (UTC): 2026-12-20T22:10Z, owner-approved
 Remote: doc-2-amendments (PR #24) and cu-a6-state-retention (PR #25) pass the RL-BRANCH-CLEANUP-002 guards (behind
-  master, merged PR with that head, no open PR, not default, not protected); heads recorded. Delete pending: the
-  agent's tool policy blocked it
+  master, merged PR with that head, no open PR, not default, not protected); heads recorded. Delete done by the
+  owner; verified 2026-12-20T22:42Z: both refs return HTTP 404, no open PR; the stale remote-tracking refs were
+  deleted locally
 Local: both worktrees removed without force and both branches deleted (heads are ancestors of master); the two
   pre-rebase backups that held the superseded CU-A4 commit were written to a verified git bundle in Operator Records,
   then deleted
