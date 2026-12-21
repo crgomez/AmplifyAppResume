@@ -5,7 +5,7 @@ Portfolio and resume site for **Carlos R. Gomez**, Senior Security Engineer, at 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=fff&style=for-the-badge)](https://www.linkedin.com/in/cgomezsystemadmin/)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=fff&style=for-the-badge)](https://github.com/crgomez)
 
-The site itself is plain HTML, CSS and JavaScript. Around it, this repository is a small, working example of how I like infrastructure to be run: private storage, least-privilege automation, and every change reviewed, planned and confirmed before it reaches production.
+The site itself is plain HTML, CSS and JavaScript. Around it, this repository is a small, working example of how I like infrastructure to be run: private storage, least-privilege automation, and every infrastructure change reviewed, planned and confirmed before it's applied.
 
 ## How it's built
 
@@ -29,16 +29,16 @@ flowchart LR
 - **No public S3.** The bucket the site originally used is now fully private: no bucket policy, and all four Block Public Access settings on.
 - **Least-privilege automation.** Spacelift plans with a read-only AWS role and applies with a separate role that can change S3 bucket configuration only. It can't read or write objects or change IAM. Both roles are assumed per run; CI holds no long-lived AWS keys.
 - **Reviewed, gated changes.** Every change to `master` goes through a pull request with signed commits. Changes under `tf-files/` must pass the `tf-gate` check, which requires a successful Spacelift plan. Applies run only after a person confirms the plan.
-- **Scanning.** checkov, trivy and gitleaks run against the Terraform. Remaining findings are documented exceptions with reasons in the spec.
+- **Scanning.** checkov, trivy and gitleaks are run against the Terraform as part of each infrastructure change (locally, not as CI jobs). Remaining findings are documented exceptions with reasons in the spec.
 - **Monitoring.** The `delivery-checks` workflow runs daily: it checks the three published URLs end to end, and opens an issue if Cloudflare's published IP ranges drift from the ones the bucket policy allows.
-- **Retention.** Rollback copies are expired by S3 lifecycle rules declared in Terraform, not by manual cleanup.
+- **Retention.** The pre-migration Terraform state copy is expired by an S3 lifecycle rule declared in Terraform, and access logs expire after 90 days.
 
 ## How changes ship
 
 1. Open a pull request with signed commits.
 2. Checks run: `tf-gate` (and a Spacelift plan when `tf-files/` changes), CodeQL, and an automated code and security review.
 3. Merge after the checks pass and review conversations are resolved.
-4. Spacelift prepares the tracked run; nothing is applied until it's confirmed.
+4. Infrastructure changes wait in Spacelift as a tracked run until the plan is confirmed. Site files (`index.html`, `css/`, `js/`) are built and published by Amplify as soon as the merge lands.
 
 The AWS side lives in `tf-files/` in this repository. The Cloudflare side (DNS, TLS, Cloud Connector, cache, header and firewall rules) is managed the same way from a separate private repository.
 
@@ -65,8 +65,9 @@ The AWS side lives in `tf-files/` in this repository. The Cloudflare side (DNS, 
 No build step. To preview exactly what Amplify publishes:
 
 ```bash
-mkdir -p /tmp/site && cp index.html minimalist-sample.html /tmp/site/ && cp -R css js /tmp/site/
-python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
+SITE=$(mktemp -d)
+cp index.html minimalist-sample.html "$SITE"/ && cp -R css js "$SITE"/
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$SITE"
 ```
 
 Then open <http://127.0.0.1:8000>. Icons and fonts load from Font Awesome and Google Fonts, and the resume and images load from `field.crgomez.com`, so the preview needs a network connection.
