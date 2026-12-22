@@ -10,7 +10,7 @@ This repository is both my portfolio site and the platform that runs it. The sit
 
 | Version | Date | Milestone | What shipped |
 |---|---|---|---|
-| **v1** | 2020–2025 | Original site | Static page on Amplify. Resume and images linked from a public S3 bucket anyone could list; the build published the whole repository; Cloudflare changes applied automatically on every push with a long-lived token. |
+| **v1** | 2020–2026 | Original site | Static page on Amplify. Resume and images linked from a public S3 bucket anyone could list; the build published nearly everything in the repository, including the Terraform; Cloudflare changes applied automatically on every push with a long-lived token. |
 | **v2.0** | Nov 2026 | Lockdown | Closed public listing on the old bucket and removed files the site no longer used, before any other change. |
 | **v2.1** | Nov–Dec 2026 | Pipeline | Terraform for AWS and Cloudflare moved to Spacelift with separate plan and apply roles and short-lived credentials. Terraform Cloud and its auto-apply workflow retired. Branch protection, signed commits and a required plan check on every pull request. |
 | **v2.2** | Dec 2026 | Private delivery | New private bucket readable only by Cloudflare, only for the published files, only over TLS. Files served from `field.crgomez.com`. The build now publishes an allowlist. TLS verified end to end. Daily delivery checks and an alert if Cloudflare's published IP ranges change. |
@@ -48,7 +48,7 @@ flowchart LR
 ## How a change ships
 
 1. Open a pull request with signed commits.
-2. Required checks run, including a Terraform plan whenever infrastructure code changes, plus CodeQL and an automated code and security review.
+2. A required check runs a Terraform plan whenever infrastructure code changes. CodeQL and an automated code and security review also run on every pull request.
 3. Merge once checks pass and review threads are resolved.
 4. Infrastructure changes wait in Spacelift until the plan is confirmed. Site changes go live through Amplify on merge.
 
