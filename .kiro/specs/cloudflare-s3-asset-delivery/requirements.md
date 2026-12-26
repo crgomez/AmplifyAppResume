@@ -18,8 +18,7 @@ In scope: the new bucket, log bucket, bucket policies, the Cloudflare DNS record
 
 Out of scope:
 
-- The separate finding about internal identifiers and personal contact details committed under `.kiro/specs/**` in the public repository. Greptile is now connected to the repository, so that content is also indexed by a third party, which is a further reason for the owner to address the finding separately.
-- The IAM posture finding (AdministratorAccess user with a long-lived static key, missing MFA). Requirement 15 removes the dependency on that user as the apply path for this infrastructure, but reducing that user's permissions remains out of scope.
+- Changes to the owner credentials. Operator: owner credentials, used only for out-of-band steps (Requirement 15 criterion 11). Requirement 15 removes the dependency on those credentials as the apply path for this infrastructure, but changing them remains out of scope.
 - Pinning the mutable GitHub Actions tags in the `Terraform-CF-WAF` repository as separate work. Requirement 15 removes the only workflow in that repository that carries them, and the workflows this feature adds pin actions to commit SHAs under Requirement 5.
 
 ### Resolved decisions
