@@ -55,3 +55,26 @@ amplifytools.xcconfig
 .secret-*
 **.sample
 #amplify-do-not-edit-end
+
+# OS and editor
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+*.bak
+*.orig
+
+# Amplify Gen1 CLI project folder (not used; build is amplify.yml frontend only)
+amplify/
+
+# Kiro local settings (workspace MCP config can hold tokens)
+.kiro/settings/
+
+# Local secrets, logs, plans
+.env
+.env.*
+*.log
+*.tfplan
+tfplan

@@ -1,11 +1,4 @@
 version: 1
-backend:
-  phases:
-    # IMPORTANT - Please verify your build commands
-    build:
-      commands:
-        - '# Execute Amplify CLI with the helper script'
-        - amplifyPush --simple
 frontend:
   phases:
     build:
@@ -13,9 +6,9 @@ frontend:
         # Publish only the site files. Any failing command fails the build,
         # and the previous deployment stays live.
         - mkdir dist
-        - cp index.html minimalist-sample.html dist/
+        - cp index.html dist/
         - cp -R css js dist/
-        - ls -l dist/index.html dist/minimalist-sample.html dist/css/main.css dist/css/design-system/base.css dist/css/design-system/components.css dist/css/design-system/tokens.css dist/css/design-system/utilities.css dist/js/scripts.js
+        - ls -l dist/index.html dist/css/main.css dist/css/design-system/base.css dist/css/design-system/components.css dist/css/design-system/tokens.css dist/css/design-system/utilities.css dist/js/scripts.js
   artifacts:
     baseDirectory: dist
     files:

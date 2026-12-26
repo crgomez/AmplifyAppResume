@@ -18,7 +18,6 @@ This repository is both my portfolio site and the platform that runs it. The sit
 | **v2.4** | Dec 2026 | Retention and close-out | Rollback copies expired by S3 lifecycle rules declared in Terraform. |
 
 **Next**
-- Removing leftover build configuration from the original site.
 - Review rules for the automated code review, committed to the repository.
 
 ## Architecture
@@ -62,7 +61,6 @@ Every pull request also gets an automated code and security review from [Greptil
 ```text
 .
 ├── index.html            # Portfolio page
-├── minimalist-sample.html
 ├── css/                  # main.css and the design system
 ├── js/scripts.js         # Preloader and mobile navigation
 ├── amplify.yml           # Build allowlist
